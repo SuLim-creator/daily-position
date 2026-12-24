@@ -1,0 +1,66 @@
+"""시세를 받아 data.json 을 만든다. GitHub Actions 가 매일 실행한다."""
+import csv
+import io
+import json
+import pathlib
+import urllib.request
+from datetime import datetime, time, timezone
+from zoneinfo import ZoneInfo
+
+import pandas as pd
+import yfinance as yf
+
+from strategy import compute
+
+CBOE = "https://cdn.cboe.com/api/global/us_indices/daily_prices/VXN_History.csv"
+OUT = pathlib.Path(__file__).resolve().parent.parent / "data.json"
+NY = ZoneInfo("America/New_York")
+
+
+def yahoo(symbol):
+    d = yf.Ticker(symbol).history(period="3y", auto_adjust=False)
+    if d.empty:
+        raise RuntimeError(f"{symbol} 시세를 받지 못했습니다")
+    d.index = pd.to_datetime(d.index.date)
+    return d[~d.index.duplicated(keep="last")]
+
+
+def vxn():
+    parts = []
+    try:
+        req = urllib.request.Request(CBOE, headers={"User-Agent": "Mozilla/5.0"})
+        text = urllib.request.urlopen(req, timeout=30).read().decode("utf-8-sig")
+        rows = {}
+        for r in csv.DictReader(io.StringIO(text)):
+            r = {k.strip().upper(): v for k, v in r.items() if k}
+            rows[pd.to_datetime(r["DATE"])] = float(r["CLOSE"])
+        parts.append(pd.Series(rows))
+    except Exception as ex:  # noqa: BLE001
+        print("CBOE 실패, Yahoo 로 대체:", ex)
+    try:
+        parts.append(yahoo("^VXN")["Close"].dropna())
+    except Exception as ex:  # noqa: BLE001
+        print("Yahoo VXN 실패:", ex)
+    if not parts:
+        raise RuntimeError("VXN 자료를 받지 못했습니다")
+    s = parts[0]
+    for p in parts[1:]:
+        s = s.combine_first(p)
+    return s.sort_index()
+
+
+def main():
+    q, s, t = yahoo("QQQ"), yahoo("SOXS"), yahoo("TQQQ")
+    df = pd.DataFrame({"qqq_adj": q["Adj Close"], "qqq": q["Close"], "soxs_adj": s["Adj Close"], "soxs": s["Close"], "tqqq": t["Close"]})
+    df["vxn"] = vxn().reindex(df.index)
+    now = datetime.now(NY)
+    if now.time() < time(16, 20):  # 장중 값은 쓰지 않는다
+        df = df[df.index.date < now.date()]
+    out, _ = compute(df)
+    out["updated_utc"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(out["as_of"], "A:", out["a"]["action"], "B:", out["b"]["action"], "VXN 대기:", out["pending"])
+
+
+if __name__ == "__main__":
+    main()

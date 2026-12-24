@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>오늘의 포지션</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#17202b;--sub:#566273;--line:#dde3ea;--buy:#0b7a4b;--buybg:#e2f4ea;--sell:#b3261e;--sellbg:#fce8e6;--idle:#566273;--idlebg:#e9edf2;--warn:#7a4d00;--warnbg:#fff1d6}
+@media(prefers-color-scheme:dark){:root{--bg:#10151c;--card:#19212b;--ink:#e8edf3;--sub:#a3afbd;--line:#2c3744;--buy:#6fdca6;--buybg:#143526;--sell:#ff9d94;--sellbg:#43201d;--idle:#a3afbd;--idlebg:#27313d;--warn:#ffd48a;--warnbg:#3b2d10}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+main{max-width:860px;margin:0 auto;padding:28px 16px 48px}
+h1{font-size:1.5rem;margin:0}h2{font-size:1.1rem;margin:32px 0 10px}h3{font-size:1rem;margin:0;color:var(--sub);font-weight:600}
+.sub{color:var(--sub);font-size:.9rem;margin:4px 0 0}
+.note{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 14px;margin:14px 0 0;font-size:.92rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.act{display:inline-block;font-size:1.6rem;font-weight:800;border-radius:10px;padding:4px 14px;margin:8px 0 4px}
+.g{color:var(--buy);background:var(--buybg)}.r{color:var(--sell);background:var(--sellbg)}.n{color:var(--idle);background:var(--idlebg)}
+.do{margin:4px 0 12px}
+dl{margin:0}dl>div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:8px 0;font-size:.94rem}
+dt{color:var(--sub)}dd{margin:0;text-align:right;font-weight:600}
+ul{margin:0;padding:0;list-style:none}li{padding:11px 0;border-top:1px solid var(--line)}li:first-child{border:0;padding-top:0}li:last-child{padding-bottom:0}
+.form{display:flex;flex-wrap:wrap;gap:12px}.form label{flex:1 1 170px;font-size:.9rem;color:var(--sub)}
+input,select{display:block;width:100%;margin-top:4px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+input:focus-visible,select:focus-visible{outline:2px solid var(--buy);outline-offset:1px}
+.scroll{overflow-x:auto;padding:0}table{border-collapse:collapse;width:100%;min-width:620px;font-size:.92rem}
+th,td{padding:9px 12px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}tr:first-child th{border:0}th{color:var(--sub);font-weight:600}
+th:first-child,td:first-child{text-align:left}td.t{font-weight:700}.tg{color:var(--buy)}.tr{color:var(--sell)}.tn{color:var(--sub);font-weight:400}
+footer{margin-top:28px;color:var(--sub);font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+<h1>오늘의 포지션</h1>
+<p class="sub" id="asof">불러오는 중</p>
+<div id="notes"></div>
+<div id="app" hidden>
+  <div class="grid">
+    <section class="card" id="ca"></section>
+    <section class="card" id="cb"></section>
+  </div>
+  <h2>다음 거래일 마감에 볼 것</h2>
+  <section class="card"><ul id="next"></ul></section>
+  <h2>수량 계산</h2>
+  <section class="card">
+    <div class="form">
+      <label>계좌 금액 (달러)<input id="amt" type="number" min="0" step="100" inputmode="decimal"></label>
+      <label>규모<select id="scale"><option value="1">전체 (A 100%, B 20%)</option><option value="0.5">절반 (A 50%, B 10%)</option></select></label>
+    </div>
+    <p class="do" id="qty" style="margin:14px 0 0"></p>
+  </section>
+  <h2>최근 기록</h2>
+  <section class="card scroll"><table id="hist"></table></section>
+</div>
+<footer>
+  <p>A: VXN이 50일 평균 × 0.95보다 낮고 QQQ가 200일선 위면 TQQQ 보유, 아니면 현금. B: QQQ가 0.5% 이상 하락하고 VXN이 5일 평균 × 0.95 이상이면 SOXS 공매도, +4% 익절, -20% 손절, 최장 5거래일. 모두 미국장 종가 기준입니다.</p>
+  <p>모든 신호를 따랐다고 가정한 포지션이라 실제 보유와 다를 수 있습니다. 과거 성과가 미래 수익을 보장하지 않으며, 투자 자문이 아닌 참고 자료입니다.</p>
+</footer>
+</main>
+<script>
+const $=i=>document.getElementById(i),usd=v=>v==null?"-":"$"+v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}),pct=v=>v==null?"-":(v>0?"+":"")+v+"%";
+const tone={매수:"g",보유:"g",매도:"r",현금:"n",진입:"r",청산:"g",대기:"n"},ok=b=>b?"✓ 충족":"✕ 미충족";
+const row=(a,b)=>`<div><dt>${a}</dt><dd>${b}</dd></div>`;
+const bTone=a=>a==="보유"?"r":tone[a];
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function note(t){const p=document.createElement("p");p.className="note";p.textContent=t;$("notes").append(p)}
+function render(d){
+  const {a,b,price:p,next:n}=d;
+  const up=d.updated_utc?new Date(d.updated_utc).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",dateStyle:"medium",timeStyle:"short"}):"";
+  $("asof").textContent=`미국 ${d.as_of} 종가 기준${up?` · ${up} 갱신 (한국시간)`:""}`;
+  if(d.pending.length)note(`${d.pending.join(", ")} VXN이 아직 발표되지 않아 ${d.as_of} 기준으로 보여줍니다. VXN이 올라오면 자동으로 갱신됩니다.`);
+  if(d.vxn_estimated)note("최근 VXN 일부는 VIX로 추정한 값입니다. 자동 갱신이 한 번 돌면 실제 값으로 바뀝니다.");
+  if((Date.now()-Date.parse(d.as_of+"T21:00:00Z"))/864e5>5)note("자료가 5일 넘게 갱신되지 않았습니다. 주문 전에 날짜를 꼭 확인하세요.");
+  const at={매수:"TQQQ를 새로 매수합니다.",보유:"TQQQ를 계속 보유합니다.",매도:"TQQQ를 전량 매도하고 현금으로 둡니다.",현금:"TQQQ 없이 현금으로 기다립니다."};
+  $("ca").innerHTML=`<h3>A. TQQQ 매수</h3><span class="act ${tone[a.action]}">${a.action}</span><p class="do">${at[a.action]}</p><dl>${row(`QQQ ${usd(p.qqq)} &gt; 200일선 ${usd(a.sma200)}`,ok(a.qqq_ok))}${row(`VXN ${p.vxn} &lt; 기준 ${a.vxn_limit}`,ok(a.vxn_ok))}</dl>`;
+  const bt={진입:"SOXS를 새로 공매도합니다.",보유:"SOXS 공매도를 유지합니다.",청산:`SOXS 공매도를 전량 청산합니다 (${b.reason}, ${pct(b.pnl)}).`,대기:"SOXS 포지션 없이 기다립니다."};
+  $("cb").innerHTML=`<h3>B. SOXS 공매도</h3><span class="act ${bTone(b.action)}">${b.action}</span><p class="do">${bt[b.action]}</p><dl>${b.open?row("진입가 / 현재가",`${usd(b.entry)} / ${usd(p.soxs)}`)+row("손익",pct(b.pnl))+row("익절 / 손절 종가",`${usd(b.tp)} / ${usd(b.sl)}`)+row("남은 기간",b.days_left+"거래일"):row(`QQQ 등락 ${pct(p.chg)} ≤ -0.5%`,ok(b.drop_ok))+row(`VXN ${p.vxn} ≥ 기준 ${b.vxn_limit}`,ok(b.vxn_ok))}</dl>`;
+  const L=[];
+  L.push(a.on?`<b>TQQQ 매도:</b> QQQ가 ${usd(n.a_qqq_above)} 이하 또는 VXN이 ${n.a_vxn_below} 이상으로 마감할 때`:`<b>TQQQ 매수:</b> QQQ가 ${usd(n.a_qqq_above)} 위, 그리고 VXN이 ${n.a_vxn_below} 아래로 마감할 때`);
+  L.push(b.open?`<b>SOXS 청산:</b> SOXS가 ${usd(b.tp)} 이하 또는 ${usd(b.sl)} 이상으로 마감할 때${b.days_left===1?". 기간이 끝나 가격과 관계없이 청산":""}`:`<b>SOXS 공매도:</b> QQQ가 ${usd(n.b_qqq_below)} 이하, 그리고 VXN이 ${n.b_vxn_above} 이상으로 마감할 때`);
+  L.push("<b>그 외:</b> 지금 포지션 유지");
+  $("next").innerHTML=L.map(x=>`<li>${x}</li>`).join("");
+  const calc=()=>{const m=Math.max(0,+$("amt").value||0),s=+$("scale").value,q=(w,x)=>Math.floor(m*s*w/x).toLocaleString();store("amt",m);store("scale",s);
+    $("qty").innerHTML=`신호가 나면 TQQQ <b>${q(1,p.tqqq)}주</b> (${usd(p.tqqq)} 기준), SOXS 공매도 <b>${q(.2,p.soxs)}주</b> (${usd(p.soxs)} 기준)입니다.`};
+  $("amt").value=store("amt")||10000;$("scale").value=store("scale")==="1"?"1":"0.5";$("amt").oninput=$("scale").onchange=calc;calc();
+  $("hist").innerHTML="<tr><th>날짜</th><th>A. TQQQ</th><th>B. SOXS</th><th>B 손익</th><th>QQQ</th><th>등락</th><th>VXN</th></tr>"+d.history.map(h=>`<tr><td>${h.date}</td><td class="t t${tone[h.a]}">${h.a}</td><td class="t t${bTone(h.b)}">${h.b}${h.b_reason?` (${h.b_reason})`:""}</td><td>${h.b==="진입"?"-":pct(h.b_pnl)}</td><td>${usd(h.qqq)}</td><td>${pct(h.chg)}</td><td>${h.vxn}${h.vxn_est?"*":""}</td></tr>`).join("");
+  $("app").hidden=false;
+}
+fetch("data.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(render).catch(()=>{$("asof").textContent="자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요."});
+</script>
+</body>
+</html>
