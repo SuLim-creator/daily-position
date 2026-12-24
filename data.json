@@ -2,12 +2,12 @@
  "as_of": "2026-12-24",
  "latest_price_day": "2026-12-24",
  "pending": [],
- "vxn_estimated": true,
+ "vxn_estimated": false,
  "price": {
   "qqq": 680.84,
   "tqqq": 54.49,
   "soxs": 36.97,
-  "vxn": 21.15,
+  "vxn": 20.14,
   "chg": 0.53
  },
  "a": {
@@ -16,14 +16,14 @@
   "qqq_ok": false,
   "vxn_ok": true,
   "sma200": 686.63,
-  "vxn_limit": 27.93
+  "vxn_limit": 27.91
  },
  "b": {
   "action": "대기",
   "open": false,
   "drop_ok": false,
   "vxn_ok": false,
-  "vxn_limit": 21.29,
+  "vxn_limit": 21.12,
   "reason": "",
   "entry": null,
   "pnl": null,
@@ -34,9 +34,9 @@
  },
  "next": {
   "a_qqq_above": 687.09,
-  "a_vxn_below": 28.03,
+  "a_vxn_below": 28.0,
   "b_qqq_below": 677.44,
-  "b_vxn_above": 20.79
+  "b_vxn_above": 20.56
  },
  "history": [
   {
@@ -44,8 +44,8 @@
    "qqq": 680.84,
    "chg": 0.53,
    "sma200": 686.63,
-   "vxn": 21.15,
-   "vxn_est": true,
+   "vxn": 20.14,
+   "vxn_est": false,
    "soxs": 36.97,
    "a": "현금",
    "b": "대기",
@@ -57,8 +57,8 @@
    "qqq": 677.26,
    "chg": 1.21,
    "sma200": 686.25,
-   "vxn": 21.15,
-   "vxn_est": true,
+   "vxn": 21.07,
+   "vxn_est": false,
    "soxs": 35.91,
    "a": "현금",
    "b": "대기",
@@ -70,8 +70,8 @@
    "qqq": 669.19,
    "chg": -1.3,
    "sma200": 685.88,
-   "vxn": 23.4,
-   "vxn_est": true,
+   "vxn": 23.72,
+   "vxn_est": false,
    "soxs": 37.76,
    "a": "현금",
    "b": "대기",
@@ -83,8 +83,8 @@
    "qqq": 677.99,
    "chg": 0.19,
    "sma200": 685.56,
-   "vxn": 22.93,
-   "vxn_est": true,
+   "vxn": 22.7,
+   "vxn_est": false,
    "soxs": 33.15,
    "a": "현금",
    "b": "대기",
@@ -96,8 +96,8 @@
    "qqq": 677.9,
    "chg": 1.57,
    "sma200": 685.16,
-   "vxn": 23.45,
-   "vxn_est": true,
+   "vxn": 23.53,
+   "vxn_est": false,
    "soxs": 32.47,
    "a": "현금",
    "b": "대기",
@@ -109,8 +109,8 @@
    "qqq": 667.39,
    "chg": 4.45,
    "sma200": 684.8,
-   "vxn": 27.49,
-   "vxn_est": true,
+   "vxn": 27.11,
+   "vxn_est": false,
    "soxs": 32.29,
    "a": "현금",
    "b": "대기",
@@ -430,5 +430,5 @@
    "b_pnl": null
   }
  ],
- "updated_utc": "2026-12-24T23:42:03Z"
+ "updated_utc": "2026-12-24T23:46:05Z"
 }
