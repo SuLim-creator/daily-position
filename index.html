@@ -25,7 +25,8 @@ ul{margin:0;padding:0;list-style:none}li{padding:11px 0;border-top:1px solid var
 .form{display:flex;flex-wrap:wrap;gap:12px}.form label{flex:1 1 170px;font-size:.9rem;color:var(--sub)}
 input,select{display:block;width:100%;margin-top:4px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
 input:focus-visible,select:focus-visible{outline:2px solid var(--buy);outline-offset:1px}
-.scroll{overflow-x:auto;padding:0}table{border-collapse:collapse;width:100%;min-width:620px;font-size:.92rem}
+.scroll{overflow:auto;max-height:620px;padding:0}th{position:sticky;top:0;background:var(--card)}
+.chk{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;font-size:.94rem;cursor:pointer}.chk input{width:18px;height:18px;margin:0;accent-color:var(--buy)}table{border-collapse:collapse;width:100%;min-width:820px;font-size:.92rem}
 th,td{padding:9px 12px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}tr:first-child th{border:0}th{color:var(--sub);font-weight:600}
 th:first-child,td:first-child{text-align:left}td.t{font-weight:700}.tg{color:var(--buy)}.tr{color:var(--sell)}.tn{color:var(--sub);font-weight:400}
 footer{margin-top:28px;color:var(--sub);font-size:.85rem}
@@ -51,11 +52,14 @@ footer{margin-top:28px;color:var(--sub);font-size:.85rem}
     </div>
     <p class="do" id="qty" style="margin:14px 0 0"></p>
   </section>
-  <h2>최근 기록</h2>
+  <h2 id="ht"></h2>
+  <section class="card" style="margin-bottom:14px"><dl id="sum"></dl><p class="sub">계좌 기준 A 100%, B 20% 투입, 매매 비용과 대차비용 반영, 세금 제외</p></section>
+  <label class="chk"><input id="only" type="checkbox">거래한 날만 보기</label>
   <section class="card scroll"><table id="hist"></table></section>
 </div>
 <footer>
   <p>A: VXN이 50일 평균 × 0.95보다 낮고 QQQ가 200일선 위면 TQQQ 보유, 아니면 현금. B: QQQ가 0.5% 이상 하락하고 VXN이 5일 평균 × 0.95 이상이면 SOXS 공매도, +4% 익절, -20% 손절, 최장 5거래일. 모두 미국장 종가 기준입니다.</p>
+  <p>SOXS 가격은 주식 병합을 반영한 값이라 연초 가격은 당시 화면에 보이던 가격보다 높습니다.</p>
   <p>모든 신호를 따랐다고 가정한 포지션이라 실제 보유와 다를 수 있습니다. 과거 성과가 미래 수익을 보장하지 않으며, 투자 자문이 아닌 참고 자료입니다.</p>
 </footer>
 </main>
@@ -85,7 +89,12 @@ function render(d){
   const calc=()=>{const m=Math.max(0,+$("amt").value||0),s=+$("scale").value,q=(w,x)=>Math.floor(m*s*w/x).toLocaleString();store("amt",m);store("scale",s);
     $("qty").innerHTML=`신호가 나면 TQQQ <b>${q(1,p.tqqq)}주</b> (${usd(p.tqqq)} 기준), SOXS 공매도 <b>${q(.2,p.soxs)}주</b> (${usd(p.soxs)} 기준)입니다.`};
   $("amt").value=store("amt")||10000;$("scale").value=store("scale")==="1"?"1":"0.5";$("amt").oninput=$("scale").onchange=calc;calc();
-  $("hist").innerHTML="<tr><th>날짜</th><th>A. TQQQ</th><th>B. SOXS</th><th>B 손익</th><th>QQQ</th><th>등락</th><th>VXN</th></tr>"+d.history.map(h=>`<tr><td>${h.date}</td><td class="t t${tone[h.a]}">${h.a}</td><td class="t t${bTone(h.b)}">${h.b}${h.b_reason?` (${h.b_reason})`:""}</td><td>${h.b==="진입"?"-":pct(h.b_pnl)}</td><td>${usd(h.qqq)}</td><td>${pct(h.chg)}</td><td>${h.vxn}${h.vxn_est?"*":""}</td></tr>`).join("");
+  const m=d.summary,wl=(w,t)=>t?`${t}회 (이익 ${w}, 손실 ${t-w})`:"0회";
+  $("ht").textContent=`거래 기록 (${m.start}부터)`;
+  $("sum").innerHTML=row("누적 수익 (A + B)",pct(m.total))+row("A만 / B만",`${pct(m.a)} / ${pct(m.b)}`)+row("최대 낙폭",pct(m.mdd))+row("A 완료 거래",wl(m.a_wins,m.a_trades))+row("B 완료 거래",wl(m.b_wins,m.b_trades));
+  const list=()=>{const f=$("only").checked,H=d.history.filter(h=>!f||["매수","매도"].includes(h.a)||["진입","청산"].includes(h.b));
+    $("hist").innerHTML="<tr><th>날짜</th><th>A. TQQQ</th><th>A 손익</th><th>B. SOXS</th><th>B 손익</th><th>TQQQ</th><th>SOXS</th><th>QQQ 등락</th><th>VXN</th></tr>"+H.map(h=>`<tr><td>${h.date}</td><td class="t t${tone[h.a]}">${h.a}</td><td>${pct(h.a_pnl)}</td><td class="t t${h.b==="청산"&&h.b_pnl<0?"r":bTone(h.b)}">${h.b}${h.b_reason?` (${h.b_reason})`:""}</td><td>${h.b==="진입"?"-":pct(h.b_pnl)}</td><td>${usd(h.tqqq)}</td><td>${usd(h.soxs)}</td><td>${pct(h.chg)}</td><td>${h.vxn}${h.vxn_est?"*":""}</td></tr>`).join("")};
+  $("only").onchange=list;list();
   $("app").hidden=false;
 }
 fetch("data.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(render).catch(()=>{$("asof").textContent="자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요."});
