@@ -50,8 +50,8 @@ def vxn():
 
 
 def main():
-    q, s, t = yahoo("QQQ"), yahoo("SOXS"), yahoo("TQQQ")
-    df = pd.DataFrame({"qqq_adj": q["Adj Close"], "qqq": q["Close"], "soxs_adj": s["Adj Close"], "soxs": s["Close"], "tqqq": t["Close"]})
+    q, s, t = yahoo("QQQ"), yahoo("SOXL"), yahoo("TQQQ")
+    df = pd.DataFrame({"qqq_adj": q["Adj Close"], "qqq": q["Close"], "soxl_adj": s["Adj Close"], "soxl": s["Close"], "tqqq": t["Close"]})
     df["vxn"] = vxn().reindex(df.index)
     now = datetime.now(NY)
     if now.time() < time(16, 20):  # 장중 값은 쓰지 않는다
