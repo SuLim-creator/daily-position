@@ -19,11 +19,26 @@ NY = ZoneInfo("America/New_York")
 
 
 def yahoo(symbol):
-    d = yf.Ticker(symbol).history(period="3y", auto_adjust=False)
+    t = yf.Ticker(symbol)
+    d = t.history(period="3y", auto_adjust=False)
     if d.empty:
         raise RuntimeError(f"{symbol} 시세를 받지 못했습니다")
     d.index = pd.to_datetime(d.index.date)
-    return d[~d.index.duplicated(keep="last")]
+    d = d[~d.index.duplicated(keep="last")]
+    return fill_last(d, symbol, t.history_metadata or {})
+
+
+def fill_last(d, symbol, meta):
+    """야후가 마감 뒤에 마지막 날 일봉을 비워 둘 때가 있어, 같이 오는 정규장 종가로 채운다."""
+    price, when = meta.get("regularMarketPrice"), meta.get("regularMarketTime")
+    if not price or not when:
+        return d
+    when = pd.Timestamp(when, unit="s", tz="UTC") if isinstance(when, (int, float)) else pd.Timestamp(when)
+    day = pd.Timestamp((when if when.tzinfo else when.tz_localize("UTC")).tz_convert(NY).date())
+    if day >= d.index[-1] and (day not in d.index or pd.isna(d.at[day, "Close"])):
+        print(f"{symbol} {day.date()} 일봉이 비어 있어 정규장 종가 {price} 로 채움")
+        d.loc[day, ["Close", "Adj Close"]] = float(price)
+    return d
 
 
 def vxn():
@@ -75,6 +90,10 @@ def main():
         df = df[df.index.date < now.date()]
     out, full = compute(df)
     out["mix"] = m = mix(full)
+    old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
+    if out["as_of"] < old.get("as_of", ""):  # 시세가 덜 온 날에는 이미 올린 더 최근 자료를 지킨다
+        print(f"받은 시세가 {out['as_of']} 까지라 올려 둔 {old['as_of']} 자료를 그대로 둡니다")
+        return
     out["updated_utc"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(out["as_of"], "A:", out["a"]["action"], "B:", out["b"]["action"], "VXN 대기:", out["pending"])
