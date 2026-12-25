@@ -8,15 +8,17 @@
 <style>
 :root{--bg:#f4f6f8;--card:#fff;--ink:#17202b;--sub:#566273;--line:#dde3ea;--buy:#0b7a4b;--buybg:#e2f4ea;--sell:#b3261e;--sellbg:#fce8e6;--idle:#566273;--idlebg:#e9edf2;--warn:#7a4d00;--warnbg:#fff1d6}
 @media(prefers-color-scheme:dark){:root{--bg:#10151c;--card:#19212b;--ink:#e8edf3;--sub:#a3afbd;--line:#2c3744;--buy:#6fdca6;--buybg:#143526;--sell:#ff9d94;--sellbg:#43201d;--idle:#a3afbd;--idlebg:#27313d;--warn:#ffd48a;--warnbg:#3b2d10}}
-*{box-sizing:border-box}
+*{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
 main{max-width:860px;margin:0 auto;padding:28px 16px 48px}
 h1{font-size:1.5rem;margin:0}h2{font-size:1.1rem;margin:32px 0 10px}h3{font-size:1rem;margin:0;color:var(--sub);font-weight:600}
 .sub{color:var(--sub);font-size:.9rem;margin:4px 0 0}
 .note{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 14px;margin:14px 0 0;font-size:.92rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-top:18px}
+.grid.tri{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
 .act{display:inline-block;font-size:1.6rem;font-weight:800;border-radius:10px;padding:4px 14px;margin:8px 0 4px}
+.act.s{font-size:1rem;padding:8px 10px;margin:10px 6px 8px 0}
 .g{color:var(--buy);background:var(--buybg)}.r{color:var(--sell);background:var(--sellbg)}.n{color:var(--idle);background:var(--idlebg)}
 .do{margin:4px 0 12px}
 dl{margin:0}dl>div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:8px 0;font-size:.94rem}
@@ -25,27 +27,42 @@ ul{margin:0;padding:0;list-style:none}li{padding:11px 0;border-top:1px solid var
 .form{display:flex;flex-wrap:wrap;gap:12px}.form label{flex:1 1 170px;font-size:.9rem;color:var(--sub)}
 input,select{display:block;width:100%;margin-top:4px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
 input:focus-visible,select:focus-visible{outline:2px solid var(--buy);outline-offset:1px}
-.scroll{overflow:auto;max-height:620px;padding:0}th{position:sticky;top:0;background:var(--card)}
-.chk{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;font-size:.94rem;cursor:pointer}.chk input{width:18px;height:18px;margin:0;accent-color:var(--buy)}table{border-collapse:collapse;width:100%;min-width:820px;font-size:.92rem}
+.scroll{overflow:auto;max-height:620px;padding:0}.scroll th{position:sticky;top:0;background:var(--card)}
+.chk{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;font-size:.94rem;cursor:pointer}.chk input{width:18px;height:18px;margin:0;accent-color:var(--buy)}
+table{border-collapse:collapse;width:100%;font-size:.92rem}.scroll table{min-width:820px}
 th,td{padding:9px 12px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}tr:first-child th{border:0}th{color:var(--sub);font-weight:600}
 th:first-child,td:first-child{text-align:left}td.t{font-weight:700}.tg{color:var(--buy)}.tr{color:var(--sell)}.tn{color:var(--sub);font-weight:400}
+.cmp{padding:6px 0;overflow:hidden}.cmp table{table-layout:fixed}.cmp th,.cmp td{white-space:normal;padding:10px 12px;vertical-align:top;line-height:1.35}.cmp th[scope=row]{text-align:left;color:var(--ink);border-top:1px solid var(--line)}
+.cmp td b{display:block;font-size:1.05rem}.cmp td small,.cmp th small{color:var(--sub);font-weight:400;font-size:.82rem}.cmp thead td{border:0}.cmp .on{background:var(--buybg)}.cmp thead .on{color:var(--buy)}
+@media(max-width:560px){.cmp th,.cmp td{padding:9px 7px}.cmp th[scope=row]{padding-left:12px}.cmp td small{white-space:nowrap}}
 footer{margin-top:28px;color:var(--sub);font-size:.85rem}
+
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs>div{max-width:860px;margin:0 auto;padding:10px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tabs button{font:inherit;line-height:1.35;text-align:left;color:var(--sub);background:none;border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.tabs b{display:block;color:var(--ink)}.tabs small{font-size:.82rem}
+.tabs [aria-selected=true]{background:var(--card);border-color:var(--buy);box-shadow:inset 0 0 0 1px var(--buy)}.tabs [aria-selected=true] b{color:var(--buy)}
+.tabs :focus-visible{outline:2px solid var(--buy);outline-offset:2px}
 
 .live{container-type:inline-size;max-width:1920px;margin:0 auto;aspect-ratio:16/9;background:#0b1220;color:#eef3fa;overflow:hidden}
 .st{height:100%;display:grid;grid-template-rows:auto 1fr auto auto;gap:1.7cqw;padding:2.4cqw 2.8cqw 1.8cqw}
 .st header{display:flex;justify-content:space-between;align-items:flex-end}
 .st h1{font-size:3.3cqw;line-height:1.15;letter-spacing:-.02em}.st .d{font-size:1.5cqw;color:#a9b8cb;margin-top:.5cqw}
-.ck{display:flex;gap:2.4cqw;text-align:right}.ck span{display:block;font-size:1.3cqw;color:#a9b8cb}.ck b{font-size:2.5cqw;line-height:1.2}
+.ck{display:flex;gap:2.4cqw;text-align:right}.ck span{display:block;font-size:1.3cqw;color:#a9b8cb}.ck b{display:block;font-size:2.5cqw;line-height:1.2}
 .mid{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:1.5cqw;min-height:0}
+.mix .mid{grid-template-columns:1fr 1fr 1.12fr 1.3fr;gap:1.3cqw}
 .bx{background:#152034;border-radius:1.2cqw;padding:1.7cqw 1.8cqw;display:flex;flex-direction:column;min-height:0;min-width:0}
-.bx h2{margin:0;font-size:1.75cqw;color:#c3d0e0;font-weight:600}
+.mix .bx{padding:1.6cqw 1.5cqw}
+.bx h2{margin:0;font-size:1.75cqw;color:#c3d0e0;font-weight:600}.mix .bx h2{font-size:1.65cqw}
 .big{font-size:6.4cqw;font-weight:800;line-height:1.15;margin:.5cqw 0 .1cqw;letter-spacing:-.03em}
 .G{color:#5fe0a0}.D{color:#ff8f85}.N{color:#d5dfec}
-.ln{font-size:1.65cqw;color:#c3d0e0;margin:0}.cd{margin-top:auto}
+.ln{font-size:1.65cqw;color:#c3d0e0;margin:0}.mix .ln{font-size:1.55cqw}.cd{margin-top:auto}
 .cd p{display:flex;justify-content:space-between;gap:1cqw;margin:0;padding:.75cqw 0;border-top:1px solid #2b3a53;font-size:1.5cqw}.cd b{white-space:nowrap}
-.yt{display:flex;align-items:baseline;gap:1cqw;margin:.3cqw 0 .8cqw}.yt b{font-size:3.8cqw;line-height:1.1}.yt span{font-size:1.5cqw;color:#a9b8cb}
-.bx svg{flex:1;min-height:0;width:100%}.lg{display:flex;gap:1.8cqw;font-size:1.35cqw;color:#c3d0e0;margin-top:.7cqw}.lg i{display:inline-block;width:1.8cqw;height:.35cqw;border-radius:1cqw;margin-right:.5cqw;vertical-align:middle}
+.two{display:grid;gap:1cqw;margin-top:1cqw}.two span{display:block;font-size:1.45cqw;color:#c3d0e0}.two b{display:block;font-size:3.7cqw;line-height:1.2;font-weight:800;letter-spacing:-.02em}
+.yt{display:flex;align-items:baseline;gap:1cqw;margin:.3cqw 0 .8cqw}.yt b{font-size:3.8cqw;line-height:1.1}.yt span{font-size:1.5cqw;color:#a9b8cb;white-space:nowrap}.mix .yt{flex-wrap:wrap;gap:0 .9cqw}.mix .yt b{font-size:3.4cqw}.mix .yt span{font-size:1.35cqw}
+.bx svg{flex:1;min-height:0;width:100%}.ls{stroke-width:.21cqw}.lq{stroke-width:.13cqw}.lg{display:flex;gap:1.8cqw;font-size:1.35cqw;color:#c3d0e0;margin-top:.7cqw}.lg i{display:inline-block;width:1.8cqw;height:.35cqw;border-radius:1cqw;margin-right:.5cqw;vertical-align:middle}
 .nx{display:grid;grid-template-columns:auto 1fr 1fr;gap:2cqw;align-items:center;background:#1b2a44;border-radius:1.2cqw;padding:1.3cqw 1.8cqw;font-size:1.65cqw}
+.mix .nx{grid-template-columns:auto 1.15fr 1fr 1.12fr;font-size:1.5cqw}
 .nx strong{font-size:1.65cqw;color:#ffd27a}.nx p{margin:0;line-height:1.4}.nx b{display:block}
 .dis{font-size:1.25cqw;color:#a9b8cb;margin:0;text-align:center}
 .lbar{max-width:860px;margin:0 auto;padding:14px 16px 0;display:flex;flex-wrap:wrap;gap:10px}
@@ -53,23 +70,43 @@ footer{margin-top:28px;color:var(--sub);font-size:.85rem}
 .lbar :focus-visible{outline:2px solid var(--buy);outline-offset:1px}
 .live:fullscreen{max-width:none;aspect-ratio:auto;width:100vw;height:100vh;display:grid;place-items:center}
 .live:fullscreen .st{width:min(100vw,177.78vh);height:min(100vh,56.25vw)}
-body.only{background:#0b1220;overflow:hidden}body.only main,body.only .lbar{display:none}body.only .live{width:min(100vw,177.78vh);max-width:none}
+body.only{background:#0b1220;overflow:hidden}body.only main,body.only .lbar,body.only .tabs{display:none}body.only .live{width:min(100vw,177.78vh);max-width:none}
 </style>
 </head>
 <body>
-<section class="live" id="live" aria-label="방송용 화면"><div class="st">
-  <header><div><h1>오늘의 포지션</h1><div class="d" id="ld">불러오는 중</div></div>
+<nav class="tabs"><div role="tablist" aria-label="전략 선택">
+  <button type="button" role="tab" id="tab-mix" data-s="mix" aria-controls="p-mix"><b>나스닥·금·공포지수</b><small>QQQ 55%, GLD 25%, 공포지수 20%</small></button>
+  <button type="button" role="tab" id="tab-vxn" data-s="vxn" aria-controls="p-vxn"><b>나스닥 공포지수</b><small>TQQQ 매수, SOXS 공매도</small></button>
+</div></nav>
+<section class="live" id="live" aria-label="방송용 화면"><div class="st" id="st">
+  <header><div><h1 id="lt">오늘의 포지션</h1><div class="d" id="ld">불러오는 중</div></div>
     <div class="ck"><div><span>한국</span><b id="kr"></b></div><div><span>뉴욕</span><b id="ny"></b></div></div></header>
-  <div class="mid"><div class="bx" id="la"></div><div class="bx" id="lb"></div><div class="bx" id="lc"></div></div>
+  <div class="mid" id="lm"></div>
   <div class="nx" id="ln"></div>
   <p class="dis">규칙을 그대로 따랐다고 가정한 계산이며 실제 매매 기록이 아닙니다. 투자 권유가 아니며, 투자 판단과 책임은 본인에게 있습니다.</p>
 </div></section>
-<div class="lbar"><button id="fs" type="button">방송 화면 전체보기</button><a href="?live=1" target="_blank" rel="noopener">방송 화면만 열기</a></div>
+<div class="lbar"><button id="fs" type="button">방송 화면 전체보기</button><a id="lo" href="?live=2" target="_blank" rel="noopener">방송 화면만 열기</a></div>
 <main>
-<h2 style="margin-top:0;font-size:1.5rem">자세히 보기</h2>
+<h2 style="margin-top:0;font-size:1.5rem" id="mt">자세히 보기</h2>
 <p class="sub" id="asof">불러오는 중</p>
 <div id="notes"></div>
-<div id="app" hidden>
+
+<div id="p-mix" role="tabpanel" aria-labelledby="tab-mix" hidden>
+  <div class="grid tri">
+    <section class="card" id="mq"></section>
+    <section class="card" id="mg"></section>
+    <section class="card" id="mv"></section>
+  </div>
+  <h2>다음에 볼 것</h2>
+  <section class="card"><ul id="mnext"></ul></section>
+  <h2>수량 계산</h2>
+  <section class="card">
+    <div class="form"><label>계좌 금액 (달러)<input id="mamt" type="number" min="0" step="100" inputmode="decimal"></label></div>
+    <dl id="mqty" style="margin-top:14px"></dl><p class="sub">처음 시작할 때의 비중으로 계산합니다.</p>
+  </section>
+</div>
+
+<div id="p-vxn" role="tabpanel" aria-labelledby="tab-vxn" hidden>
   <div class="grid">
     <section class="card" id="ca"></section>
     <section class="card" id="cb"></section>
@@ -84,70 +121,149 @@ body.only{background:#0b1220;overflow:hidden}body.only main,body.only .lbar{disp
     </div>
     <p class="do" id="qty" style="margin:14px 0 0"></p>
   </section>
+</div>
+
+<div id="both" hidden>
+  <h2>두 전략 비교</h2>
+  <section class="card cmp"><table id="cmp"></table></section>
+  <p class="sub">과거 값은 2026년 12월 24일까지 계산한 연평균 수익률과 최대 낙폭입니다. TQQQ와 SOXS가 나오기 전인 2010년 이전은 지수로 복원했고, 세금과 환율은 뺐습니다.</p>
   <h2 id="ht"></h2>
   <section class="card" style="margin-bottom:14px"><dl id="sum"></dl><p class="sub" id="basis"></p></section>
   <label class="chk"><input id="only" type="checkbox">거래한 날만 보기</label>
   <section class="card scroll"><table id="hist"></table></section>
 </div>
+
 <footer>
-  <p>A: VXN이 50일 평균 × 0.95보다 낮고 QQQ가 200일선 위면 TQQQ 보유, 아니면 현금. B: QQQ가 0.5% 이상 하락하고 VXN이 5일 평균 × 0.95 이상이면 SOXS 공매도, +4% 익절, -20% 손절, 최장 5거래일. 모두 미국장 종가 기준입니다.</p>
-  <p>SOXS 가격은 주식 병합을 반영한 값이라 연초 가격은 당시 화면에 보이던 가격보다 높습니다.</p>
+  <div id="f-mix">
+    <p>나스닥(QQQ)과 금(GLD): 매달 마지막 거래일 종가가 200일 평균보다 위면 보유하고, 아니면 초단기 미국채 ETF(SGOV)로 기다립니다. 신호가 바뀌었거나 비중이 5%p 넘게 벗어났을 때만 다음 거래일 종가에 맞춥니다.</p>
+    <p>공포지수 칸: '나스닥 공포지수' 탭의 신호를 전체 금액의 20%로 따라갑니다. 분기 말에 20%를 넘은 만큼 나스닥과 금으로 옮기고, 줄어들어도 채우지 않습니다. 고점 대비 -50%면 중단하고, 1년 뒤부터 월말마다 최근 1년 계산 수익이 플러스면 다시 시작합니다.</p>
+  </div>
+  <div id="f-vxn">
+    <p>A: VXN이 50일 평균 × 0.95보다 낮고 QQQ가 200일선 위면 TQQQ 보유, 아니면 현금. B: QQQ가 0.5% 이상 하락하고 VXN이 5일 평균 × 0.95 이상이면 SOXS 공매도, +4% 익절, -20% 손절, 최장 5거래일. 모두 미국장 종가 기준입니다.</p>
+    <p>SOXS 가격은 주식 병합을 반영한 값이라 연초 가격은 당시 화면에 보이던 가격보다 높습니다.</p>
+  </div>
   <p>모든 신호를 따랐다고 가정한 포지션이라 실제 보유와 다를 수 있습니다. 과거 성과가 미래 수익을 보장하지 않으며, 투자 자문이 아닌 참고 자료입니다.</p>
 </footer>
 </main>
 <script>
 const $=i=>document.getElementById(i),usd=v=>v==null?"-":"$"+v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}),pct=v=>v==null?"-":(v>0?"+":"")+v+"%";
-const tone={매수:"g",보유:"g",매도:"r",현금:"n",진입:"r",청산:"g",대기:"n"},ok=b=>b?"✓ 충족":"✕ 미충족";
-const row=(a,b)=>`<div><dt>${a}</dt><dd>${b}</dd></div>`;
-const bTone=a=>a==="보유"?"r":tone[a];
+const tone={매수:"g",보유:"g",매도:"r",현금:"n",진입:"r",청산:"g",대기:"n",중단:"n"},ok=b=>b?"✓ 충족":"✕ 미충족",bTone=a=>a==="보유"?"r":tone[a];
+const T={매수:"G",보유:"G",매도:"D",현금:"N",진입:"D",청산:"G",대기:"N",중단:"N"},bT=a=>a==="보유"?"D":T[a];
+const row=(a,b)=>`<div><dt>${a}</dt><dd>${b}</dd></div>`,kv=(x,y)=>`<p><span>${x}</span><b>${y}</b></p>`,ck=(t,k)=>`<p><span>${t}</span><b class="${k?"G":"N"}">${k?"✓ 충족":"✕ 미충족"}</b></p>`;
+const md=s=>`${+s.slice(5,7)}월 ${+s.slice(8,10)}일`,NAME={mix:"나스닥·금·공포지수 전략",vxn:"나스닥 공포지수 전략"};
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function note(t){const p=document.createElement("p");p.className="note";p.textContent=t;$("notes").append(p)}
-function live(d){
-  const {a,b,price:p,next:n,summary:m,curve:c}=d,T={매수:"G",보유:"G",매도:"D",현금:"N",진입:"D",청산:"G",대기:"N"},ck=(t,k)=>`<p><span>${t}</span><b class="${k?"G":"N"}">${k?"✓ 충족":"✕ 미충족"}</b></p>`,kv=(x,y)=>`<p><span>${x}</span><b>${y}</b></p>`;
-  $("ld").textContent=`미국 ${d.as_of} 종가 기준`+(d.pending.length?" · 최신 VXN 발표 대기 중":"");
-  $("la").innerHTML=`<h2>A. TQQQ 매수 · 계좌의 ${d.size.a}%</h2><div class="big ${T[a.action]}">${a.action}</div><p class="ln">TQQQ ${usd(p.tqqq)}</p><div class="cd">${ck("QQQ &gt; 200일선 "+usd(a.sma200),a.qqq_ok)}${ck(`VXN ${p.vxn} &lt; ${a.vxn_limit}`,a.vxn_ok)}</div>`;
-  $("lb").innerHTML=`<h2>B. SOXS 공매도 · 계좌의 ${d.size.b}%</h2><div class="big ${b.action==="보유"?"D":T[b.action]}">${b.action}</div><p class="ln">SOXS ${usd(p.soxs)}${b.action==="청산"?` · ${b.reason} ${pct(b.pnl)}`:""}</p><div class="cd">${b.open?kv("진입가 "+usd(b.entry),pct(b.pnl))+kv("익절 / 손절",`${usd(b.tp)} / ${usd(b.sl)}`):ck(`QQQ ${pct(p.chg)} ≤ -0.5%`,b.drop_ok)+ck(`VXN ${p.vxn} ≥ ${b.vxn_limit}`,b.vxn_ok)}</div>`;
-  let g="";
-  if(c&&c.strategy.length>1){const W=600,H=260,v=[0,...c.strategy,...c.qqq],lo=Math.min(...v),hi=Math.max(...v),y=k=>H-6-(k-lo)/(hi-lo||1)*(H-12),L=s=>s.map((k,i)=>`${(i/(s.length-1)*W).toFixed(1)},${y(k).toFixed(1)}`).join(" ");
-    g=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="올해 누적 수익 그래프"><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#3a4b67" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/><polyline points="${L(c.qqq)}" fill="none" stroke="#8fa3bd" stroke-width="2.5" vector-effect="non-scaling-stroke"/><polyline points="${L(c.strategy)}" fill="none" stroke="#5fe0a0" stroke-width="4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><div class="lg"><span><i style="background:#5fe0a0"></i>전략 ${pct(m.total)}</span><span><i style="background:#8fa3bd"></i>QQQ ${pct(c.qqq[c.qqq.length-1])}</span></div>`}
-  $("lc").innerHTML=`<h2>${m.start.slice(0,4)}년부터 누적 수익 (계산)</h2><div class="yt"><b class="${m.total<0?"D":"G"}">${pct(m.total)}</b><span>최대 낙폭 ${pct(m.mdd)}</span></div>${g}`;
-  $("ln").innerHTML=`<strong>다음 마감에<br>볼 것</strong><p>${a.on?`<b>TQQQ 매도</b>QQQ ${usd(n.a_qqq_above)} 이하 또는 VXN ${n.a_vxn_below} 이상`:`<b>TQQQ 매수</b>QQQ ${usd(n.a_qqq_above)} 위, VXN ${n.a_vxn_below} 아래`}</p><p>${b.open?`<b>SOXS 청산</b>SOXS ${usd(b.tp)} 이하 또는 ${usd(b.sl)} 이상${b.days_left===1?", 기간 만료":""}`:`<b>SOXS 공매도</b>QQQ ${usd(n.b_qqq_below)} 이하, VXN ${n.b_vxn_above} 이상`}</p>`;
+
+// 어느 전략을 볼지: ?live=1 나스닥 공포지수, ?live=2 나스닥·금·공포지수, ?s=mix 또는 ?s=vxn
+const Q=new URLSearchParams(location.search),LIVE=Q.has("live");
+let S=LIVE?(Q.get("live")==="2"?"mix":"vxn"):(Q.get("s")||store("tab")||"mix"),D=null;
+if(!NAME[S])S="mix";
+if(LIVE)document.body.classList.add("only");
+
+function chart(c,total){
+  if(!c||c.strategy.length<2)return"";
+  const W=600,H=260,v=[0,...c.strategy,...c.qqq],lo=Math.min(...v),hi=Math.max(...v),y=k=>H-6-(k-lo)/(hi-lo||1)*(H-12),L=s=>s.map((k,i)=>`${(i/(s.length-1)*W).toFixed(1)},${y(k).toFixed(1)}`).join(" ");
+  return`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="올해 누적 수익 그래프"><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#3a4b67" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/><polyline points="${L(c.qqq)}" class="lq" fill="none" stroke="#8fa3bd" vector-effect="non-scaling-stroke"/><polyline points="${L(c.strategy)}" class="ls" fill="none" stroke="#5fe0a0" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><div class="lg"><span><i style="background:#5fe0a0"></i>전략 ${pct(total)}</span><span><i style="background:#8fa3bd"></i>QQQ ${pct(c.qqq[c.qqq.length-1])}</span></div>`;
+}
+const curveBox=(m,c)=>`<div class="bx"><h2>${m.start.slice(0,4)}년부터 누적 수익 (계산)</h2><div class="yt"><b class="${m.total<0?"D":"G"}">${pct(m.total)}</b><span>최대 낙폭 ${pct(m.mdd)}</span></div>${chart(c,m.total)}</div>`;
+// 공포지수 전략에서 다음에 볼 가격. 방송 화면과 아래 목록이 같이 쓴다.
+function watch(d){const {a,b,next:n}=d;return[
+  a.on?["TQQQ 매도",`QQQ ${usd(n.a_qqq_above)} 이하 또는 VXN ${n.a_vxn_below} 이상`]:["TQQQ 매수",`QQQ ${usd(n.a_qqq_above)} 위, VXN ${n.a_vxn_below} 아래`],
+  b.open?["SOXS 청산",`SOXS ${usd(b.tp)} 이하 또는 ${usd(b.sl)} 이상${b.days_left===1?", 기간 만료":""}`]:["SOXS 공매도",`QQQ ${usd(n.b_qqq_below)} 이하, VXN ${n.b_vxn_above} 이상`]]}
+const cell=([t,x])=>`<p><b>${t}</b>${x}</p>`;
+
+function liveVxn(d){
+  const {a,b,price:p}=d;
+  $("lm").innerHTML=`<div class="bx"><h2>A. TQQQ 매수 · 계좌의 ${d.size.a}%</h2><div class="big ${T[a.action]}">${a.action}</div><p class="ln">TQQQ ${usd(p.tqqq)}</p><div class="cd">${ck("QQQ &gt; 200일선 "+usd(a.sma200),a.qqq_ok)}${ck(`VXN ${p.vxn} &lt; ${a.vxn_limit}`,a.vxn_ok)}</div></div>`+
+    `<div class="bx"><h2>B. SOXS 공매도 · 계좌의 ${d.size.b}%</h2><div class="big ${bT(b.action)}">${b.action}</div><p class="ln">SOXS ${usd(p.soxs)}${b.action==="청산"?` · ${b.reason} ${pct(b.pnl)}`:""}</p><div class="cd">${b.open?kv("진입가 "+usd(b.entry),pct(b.pnl))+kv("익절 / 손절",`${usd(b.tp)} / ${usd(b.sl)}`):ck(`QQQ ${pct(p.chg)} ≤ -0.5%`,b.drop_ok)+ck(`VXN ${p.vxn} ≥ ${b.vxn_limit}`,b.vxn_ok)}</div></div>`+curveBox(d.summary,d.curve);
+  $("ln").innerHTML=`<strong>다음 마감에<br>볼 것</strong>`+watch(d).map(cell).join("");
+}
+const wait={보유:t=>`${t} 보유 중`,대기:()=>"미국채 ETF로 대기",매수:()=>"다음 거래일 마감에 매수",매도:()=>"다음 거래일 마감에 매도"};
+function liveMix(d){
+  const m=d.mix,{vxn:v}=m,box=(n,t,x)=>`<div class="bx"><h2>${n} ${t} · ${x.target}%</h2><div class="big ${T[x.action]}">${x.action}</div><p class="ln">${wait[x.action](t)}</p><div class="cd">${kv(t+" 종가",usd(x.price))}${kv("200일 평균",usd(x.sma200))}${kv("평균 대비",`<span class="${x.above?"G":"D"}">${pct(x.gap)}</span>`)}</div></div>`;
+  $("lm").innerHTML=box("나스닥","QQQ",m.qqq)+box("금","GLD",m.gld)+`<div class="bx"><h2>공포지수 전략 · ${v.target}%</h2>`+(v.on?`<div class="two"><div><span>TQQQ 매수 · 전체의 ${v.tqqq}%</span><b class="${T[d.a.action]}">${d.a.action}</b></div><div><span>SOXS 공매도 · 전체의 ${v.soxs}%</span><b class="${bT(d.b.action)}">${d.b.action}</b></div></div><div class="cd">${kv("공포지수 VXN",d.price.vxn)}${kv("고점 대비",pct(v.drawdown))}</div>`:`<div class="big N">중단</div><p class="ln">${md(v.off_since)}부터 쉬는 중</p>`)+`</div>`+curveBox(m.summary,m.curve);
+  $("ln").innerHTML=(m.order?`<strong>다음 거래일<br>할 일</strong>`+cell([`${md(m.order)} 마감에 비중 맞추기`,plan(m)]):`<strong>다음에<br>볼 것</strong>`+cell([`${md(m.check)} 마감 월말 확인`,"200일 평균 위면 보유, 아래면 대기"]))+(v.on?watch(d).map(cell).join(""):cell(["공포지수 칸","1년 뒤부터 월말마다 재개 확인"]));
+}
+// 월말에 정한 다음 거래일 목표
+const goal=x=>x.action==="보유"||x.action==="매수";
+const plan=m=>`QQQ ${m.goal.qqq}%, GLD ${m.goal.gld}%`+(m.goal.qqq+m.goal.gld+m.now.vxn>98?"":", 나머지 미국채");
+
+function live(){
+  const m=S==="mix"?D.mix:D;$("st").className="st "+S;$("lt").textContent=NAME[S];
+  if(!m){$("ld").textContent="자료를 준비하고 있습니다";$("lm").innerHTML=$("ln").innerHTML="";return}
+  $("ld").textContent=`오늘의 포지션 · 미국 ${m.as_of} 종가 기준`+(D.pending.length?" · 최신 VXN 발표 대기 중":"");
+  S==="mix"?liveMix(D):liveVxn(D);
 }
 function tick(){const f=z=>new Date().toLocaleTimeString("ko-KR",{timeZone:z,hour:"2-digit",minute:"2-digit",hour12:false});$("kr").textContent=f("Asia/Seoul");$("ny").textContent=f("America/New_York")}
 tick();setInterval(tick,1000);
-if(new URLSearchParams(location.search).has("live"))document.body.classList.add("only");
-$("fs").onclick=()=>{const e=$("live");(e.requestFullscreen||e.webkitRequestFullscreen||(()=>{location.search="?live=1"})).call(e)};
-function render(d){
-  live(d);$("notes").innerHTML="";
-  const {a,b,price:p,next:n}=d;
-  const up=d.updated_utc?new Date(d.updated_utc).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",dateStyle:"medium",timeStyle:"short"}):"";
-  $("asof").textContent=`미국 ${d.as_of} 종가 기준${up?` · ${up} 갱신 (한국시간)`:""}`;
-  if(d.pending.length)note(`${d.pending.join(", ")} VXN이 아직 발표되지 않아 ${d.as_of} 기준으로 보여줍니다. VXN이 올라오면 자동으로 갱신됩니다.`);
-  if(d.vxn_estimated)note("최근 VXN 일부는 VIX로 추정한 값입니다. 자동 갱신이 한 번 돌면 실제 값으로 바뀝니다.");
-  if((Date.now()-Date.parse(d.as_of+"T21:00:00Z"))/864e5>5)note("자료가 5일 넘게 갱신되지 않았습니다. 주문 전에 날짜를 꼭 확인하세요.");
-  const at={매수:"TQQQ를 새로 매수합니다.",보유:"TQQQ를 계속 보유합니다.",매도:"TQQQ를 전량 매도하고 현금으로 둡니다.",현금:"TQQQ 없이 현금으로 기다립니다."};
+
+function long(d){const {a,b,next:n}=d;return[
+  a.on?`<b>TQQQ 매도:</b> QQQ가 ${usd(n.a_qqq_above)} 이하 또는 VXN이 ${n.a_vxn_below} 이상으로 마감할 때`:`<b>TQQQ 매수:</b> QQQ가 ${usd(n.a_qqq_above)} 위, 그리고 VXN이 ${n.a_vxn_below} 아래로 마감할 때`,
+  b.open?`<b>SOXS 청산:</b> SOXS가 ${usd(b.tp)} 이하 또는 ${usd(b.sl)} 이상으로 마감할 때${b.days_left===1?". 기간이 끝나 가격과 관계없이 청산":""}`:`<b>SOXS 공매도:</b> QQQ가 ${usd(n.b_qqq_below)} 이하, 그리고 VXN이 ${n.b_vxn_above} 이상으로 마감할 때`]}
+function viewVxn(d){
+  const {a,b,price:p}=d,at={매수:"TQQQ를 새로 매수합니다.",보유:"TQQQ를 계속 보유합니다.",매도:"TQQQ를 전량 매도하고 현금으로 둡니다.",현금:"TQQQ 없이 현금으로 기다립니다."};
   $("ca").innerHTML=`<h3>A. TQQQ 매수</h3><span class="act ${tone[a.action]}">${a.action}</span><p class="do">${at[a.action]}</p><dl>${row(`QQQ ${usd(p.qqq)} &gt; 200일선 ${usd(a.sma200)}`,ok(a.qqq_ok))}${row(`VXN ${p.vxn} &lt; 기준 ${a.vxn_limit}`,ok(a.vxn_ok))}</dl>`;
   const bt={진입:"SOXS를 새로 공매도합니다.",보유:"SOXS 공매도를 유지합니다.",청산:`SOXS 공매도를 전량 청산합니다 (${b.reason}, ${pct(b.pnl)}).`,대기:"SOXS 포지션 없이 기다립니다."};
   $("cb").innerHTML=`<h3>B. SOXS 공매도</h3><span class="act ${bTone(b.action)}">${b.action}</span><p class="do">${bt[b.action]}</p><dl>${b.open?row("진입가 / 현재가",`${usd(b.entry)} / ${usd(p.soxs)}`)+row("손익",pct(b.pnl))+row("익절 / 손절 종가",`${usd(b.tp)} / ${usd(b.sl)}`)+row("남은 기간",b.days_left+"거래일"):row(`QQQ 등락 ${pct(p.chg)} ≤ -0.5%`,ok(b.drop_ok))+row(`VXN ${p.vxn} ≥ 기준 ${b.vxn_limit}`,ok(b.vxn_ok))}</dl>`;
-  const L=[];
-  L.push(a.on?`<b>TQQQ 매도:</b> QQQ가 ${usd(n.a_qqq_above)} 이하 또는 VXN이 ${n.a_vxn_below} 이상으로 마감할 때`:`<b>TQQQ 매수:</b> QQQ가 ${usd(n.a_qqq_above)} 위, 그리고 VXN이 ${n.a_vxn_below} 아래로 마감할 때`);
-  L.push(b.open?`<b>SOXS 청산:</b> SOXS가 ${usd(b.tp)} 이하 또는 ${usd(b.sl)} 이상으로 마감할 때${b.days_left===1?". 기간이 끝나 가격과 관계없이 청산":""}`:`<b>SOXS 공매도:</b> QQQ가 ${usd(n.b_qqq_below)} 이하, 그리고 VXN이 ${n.b_vxn_above} 이상으로 마감할 때`);
-  L.push("<b>그 외:</b> 지금 포지션 유지");
-  $("next").innerHTML=L.map(x=>`<li>${x}</li>`).join("");
+  $("next").innerHTML=[...long(d),"<b>그 외:</b> 지금 포지션 유지"].map(x=>`<li>${x}</li>`).join("");
   const calc=()=>{const m=Math.max(0,+$("amt").value||0),s=$("scale").value,[wa,wb]=s.split("-").map(v=>v/100),q=(w,x)=>Math.floor(m*w/x).toLocaleString();store("amt",m);store("scale",s);
     $("qty").innerHTML=`신호가 나면 TQQQ <b>${q(wa,p.tqqq)}주</b> (${usd(p.tqqq)} 기준), SOXS 공매도 <b>${q(wb,p.soxs)}주</b> (${usd(p.soxs)} 기준)입니다.`};
   $("amt").value=store("amt")||10000;$("scale").value=["100-30","100-20","50-10"].includes(store("scale"))?store("scale"):"50-10";$("amt").oninput=$("scale").onchange=calc;calc();
-  const m=d.summary,wl=(w,t)=>t?`${t}회 (이익 ${w}, 손실 ${t-w})`:"0회";
-  $("basis").textContent=`계좌 기준 A ${d.size.a}%, B ${d.size.b}% 투입, 매매 비용과 대차비용 반영, 세금 제외`;
-  $("ht").textContent=`거래 기록 (${m.start}부터)`;
-  $("sum").innerHTML=row("누적 수익 (A + B)",pct(m.total))+row("A만 / B만",`${pct(m.a)} / ${pct(m.b)}`)+row("최대 낙폭",pct(m.mdd))+row("A 완료 거래",wl(m.a_wins,m.a_trades))+row("B 완료 거래",wl(m.b_wins,m.b_trades));
-  const list=()=>{const f=$("only").checked,H=d.history.filter(h=>!f||["매수","매도"].includes(h.a)||["진입","청산"].includes(h.b));
-    $("hist").innerHTML="<tr><th>날짜</th><th>A. TQQQ</th><th>A 손익</th><th>B. SOXS</th><th>B 손익</th><th>TQQQ</th><th>SOXS</th><th>QQQ 등락</th><th>VXN</th></tr>"+H.map(h=>`<tr><td>${h.date}</td><td class="t t${tone[h.a]}">${h.a}</td><td>${pct(h.a_pnl)}</td><td class="t t${h.b==="청산"&&h.b_pnl<0?"r":bTone(h.b)}">${h.b}${h.b_reason?` (${h.b_reason})`:""}</td><td>${h.b==="진입"?"-":pct(h.b_pnl)}</td><td>${usd(h.tqqq)}</td><td>${usd(h.soxs)}</td><td>${pct(h.chg)}</td><td>${h.vxn}${h.vxn_est?"*":""}</td></tr>`).join("")};
-  $("only").onchange=list;list();
-  $("app").hidden=false;
 }
+function viewMix(d){
+  const m=d.mix,{qqq:q,gld:g,vxn:v}=m,p=d.price,act={보유:t=>`${t}를 계속 보유합니다.`,대기:t=>`${t} 없이 초단기 미국채 ETF(SGOV)로 기다립니다.`,매수:t=>`월말 확인에서 매수로 바뀌었습니다. ${md(m.order)} 마감에 ${t}를 삽니다.`,매도:t=>`월말 확인에서 매도로 바뀌었습니다. ${md(m.order)} 마감에 ${t}를 팔고 초단기 미국채 ETF(SGOV)로 옮깁니다.`};
+  const card=(n,t,x)=>`<h3>${n} (${t}) · ${x.target}%</h3><span class="act ${tone[x.action]}">${x.action}</span><p class="do">${act[x.action](t)}</p><dl>${row(t+" 종가",usd(x.price))}${row("200일 평균",usd(x.sma200))}${row("평균 대비",pct(x.gap))}</dl>`;
+  $("mq").innerHTML=card("나스닥","QQQ",q);$("mg").innerHTML=card("금","GLD",g);
+  $("mv").innerHTML=`<h3>공포지수 전략 · ${v.target}%</h3>`+(v.on?`<span class="act s ${tone[d.a.action]}">TQQQ ${d.a.action}</span><span class="act s ${bTone(d.b.action)}">SOXS ${d.b.action}</span><p class="do">신호가 나면 TQQQ는 전체의 ${v.tqqq}%, SOXS 공매도는 전체의 ${v.soxs}%입니다.</p><dl>${row("공포지수 VXN",p.vxn)}${row("고점 대비",pct(v.drawdown))}${row("중단선",`-${v.stop}%`)}</dl>`:`<span class="act n">중단</span><p class="do">${v.off_since}에 고점 대비 -${v.stop}%가 되어 쉬고 있습니다. 1년 뒤부터 월말마다 다시 시작할지 확인합니다.</p>`);
+  const line=(t,x)=>`${t}가 200일 평균(지금 ${usd(x.sma200)}) 위면 ${goal(x)?"보유, 아래면 다음 거래일에 매도":"다음 거래일에 매수, 아래면 대기"}`,L=[];
+  if(m.order)L.push(`<b>${md(m.order)} 마감에 할 일:</b> ${plan(m)}로 비중을 맞춥니다.`);
+  L.push(`<b>월말 확인 (${md(m.check)} 마감):</b> ${line("QQQ",q)}. ${line("GLD",g)}.`);
+  if(v.on){if([3,6,9,12].includes(+m.check.slice(5,7)))L.push(`<b>분기 말 (${md(m.check)}):</b> 공포지수 칸이 ${v.target}%를 넘으면 넘은 만큼 나스닥과 금 칸으로 옮깁니다. 지금은 ${m.now.vxn}%입니다.`);L.push(...long(d))}
+  $("mnext").innerHTML=L.map(x=>`<li>${x}</li>`).join("");
+  const calc=()=>{const a=Math.max(0,+$("mamt").value||0),k=v.on?1:100/(q.target+g.target),n=(w,x)=>Math.floor(a*w/100/x).toLocaleString()+"주",cash=w=>"SGOV "+usd(Math.round(a*w/100)).replace(".00","");store("amt",a);
+    const one=(name,t,x)=>{const w=x.target*k;return row(`${name} ${Math.round(w)}%`,goal(x)?`${t} ${n(w,x.price)}`:`${cash(w)} <small style="font-weight:400;color:var(--sub)">(매수 신호면 ${t} ${n(w,x.price)})</small>`)};
+    $("mqty").innerHTML=one("나스닥","QQQ",q)+one("금","GLD",g)+(v.on?row(`공포지수 ${v.target}%`,`신호가 나면 TQQQ ${n(v.tqqq,p.tqqq)}, SOXS 공매도 ${n(v.soxs,p.soxs)}`):row("공포지수","중단, 나스닥과 금으로 옮김"))};
+  $("mamt").value=store("amt")||10000;$("mamt").oninput=calc;calc();
+}
+function compare(d){
+  const m=d.mix,s=d.summary,h=m?m.summary:null,on=k=>S===k?' class="on"':"",c=(a,b,k="")=>`<td${on(k)}><b class="${a<0?"tr":"tg"}">${pct(a)}</b><small>낙폭 ${pct(b)}</small></td>`;
+  const rows=[[`${s.start.slice(0,4)}년<br><small>${md(d.as_of)}까지</small>`,h?[h.total,h.mdd]:null,[s.total,s.mdd],h?[h.hold,h.hold_mdd]:null],["2010.3~<wbr>2026.12<br><small>연평균</small>",[19,-22],[47,-43],[18,-35]],["2001.6~<wbr>2010.3<br><small>연평균</small>",[7,-25],[-23,-95],[1,-59]],["2001.6~<wbr>2026.12<br><small>연평균</small>",[14,-25],[18,-95],[12,-59]]];
+  $("cmp").innerHTML=`<thead><tr><td></td><th scope="col"${on("mix")}>나스닥·금·<wbr>공포지수</th><th scope="col"${on("vxn")}>나스닥 공포지수</th><th scope="col">QQQ만 보유</th></tr></thead><tbody>`+rows.map(([t,x,y,z])=>`<tr><th scope="row">${t}</th>${x?c(...x,"mix"):`<td${on("mix")}>-</td>`}${c(...y,"vxn")}${z?c(...z):"<td>-</td>"}</tr>`).join("")+"</tbody>";
+}
+function record(d){
+  const wl=(w,t)=>t?`${t}회 (이익 ${w}, 손실 ${t-w})`:"0회",m=S==="mix"?d.mix:d,s=m.summary;
+  $("ht").textContent=`거래 기록 (${s.start}부터)`;
+  if(S==="vxn"){
+    $("basis").textContent=`계좌 기준 A ${d.size.a}%, B ${d.size.b}% 투입, 매매 비용과 대차비용 반영, 세금 제외`;
+    $("sum").innerHTML=row("누적 수익 (A + B)",pct(s.total))+row("A만 / B만",`${pct(s.a)} / ${pct(s.b)}`)+row("최대 낙폭",pct(s.mdd))+row("A 완료 거래",wl(s.a_wins,s.a_trades))+row("B 완료 거래",wl(s.b_wins,s.b_trades));
+  }else{
+    $("basis").textContent="나스닥 55%, 금 25%, 공포지수 20%로 시작했다고 가정, 매매 비용과 대차비용 반영, 세금과 환율 제외. 표의 비중은 나스닥 / 금 / 공포지수 순서이고 나머지는 미국채";
+    $("sum").innerHTML=row("누적 수익",pct(s.total))+row("최대 낙폭",pct(s.mdd))+row("칸별 수익률",`나스닥 ${pct(s.qqq)}, 금 ${pct(s.gld)}, 공포지수 ${pct(s.vxn)}`)+row("나스닥·금 비중 조정",s.adjusts+"회")+row("지금 비중",`나스닥 ${m.now.qqq}%, 금 ${m.now.gld}%, 공포지수 ${m.now.vxn}%, 미국채 ${m.now.bill}%`);
+  }
+  const td=(x,t)=>`<td class="t t${t}">${x}</td>`,A=["매수","매도"],B=["진입","청산"];
+  const list=()=>{const f=$("only").checked;
+    $("hist").innerHTML=S==="vxn"?"<tr><th>날짜</th><th>A. TQQQ</th><th>A 손익</th><th>B. SOXS</th><th>B 손익</th><th>TQQQ</th><th>SOXS</th><th>QQQ 등락</th><th>VXN</th></tr>"+m.history.filter(h=>!f||A.includes(h.a)||B.includes(h.b)).map(h=>`<tr><td>${h.date}</td>${td(h.a,tone[h.a])}<td>${pct(h.a_pnl)}</td>${td(h.b+(h.b_reason?` (${h.b_reason})`:""),h.b==="청산"&&h.b_pnl<0?"r":bTone(h.b))}<td>${h.b==="진입"?"-":pct(h.b_pnl)}</td><td>${usd(h.tqqq)}</td><td>${usd(h.soxs)}</td><td>${pct(h.chg)}</td><td>${h.vxn}${h.vxn_est?"*":""}</td></tr>`).join("")
+    :"<tr><th>날짜</th><th>나스닥 QQQ</th><th>금 GLD</th><th>TQQQ</th><th>SOXS</th><th>하루</th><th>누적</th><th>비중(%)</th><th>비고</th><th>QQQ</th><th>GLD</th></tr>"+m.history.filter(h=>!f||h.memo||A.includes(h.q)||A.includes(h.g)||A.includes(h.a)||B.includes(h.b)).map(h=>`<tr><td>${h.date}</td>${td(h.q,tone[h.q])}${td(h.g,tone[h.g])}${td(h.a,tone[h.a])}${td(h.b,bTone(h.b))}<td>${pct(h.day)}</td><td>${pct(h.cum)}</td><td>${h.w.join(" / ")}</td><td>${h.memo||"-"}</td><td>${usd(h.qqq)}</td><td>${usd(h.gld)}</td></tr>`).join("")};
+  $("only").onchange=list;list();
+}
+function render(){
+  const d=D,m=S==="mix"?d.mix:d;live();$("notes").innerHTML="";
+  for(const k of["mix","vxn"]){$("tab-"+k).setAttribute("aria-selected",S===k);$("tab-"+k).tabIndex=S===k?0:-1;$("p-"+k).hidden=S!==k||!m;$("f-"+k).hidden=S!==k}
+  $("lo").href=S==="mix"?"?live=2":"?live=1";$("mt").textContent=NAME[S];$("both").hidden=!m;
+  if(!m){$("asof").textContent="자료를 준비하고 있습니다. 잠시 뒤 자동으로 나타납니다.";return}
+  const up=d.updated_utc?new Date(d.updated_utc).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",dateStyle:"medium",timeStyle:"short"}):"";
+  $("asof").textContent=`미국 ${m.as_of} 종가 기준${up?` · ${up} 갱신 (한국시간)`:""}`;
+  if(d.pending.length)note(`${d.pending.join(", ")} VXN이 아직 발표되지 않아 ${d.as_of} 기준으로 보여줍니다. VXN이 올라오면 자동으로 갱신됩니다.`);
+  if(m.as_of<d.as_of)note(`이 전략은 금 또는 미국채 시세를 받지 못해 ${m.as_of} 기준으로 보여줍니다.`);
+  if(d.vxn_estimated)note("최근 VXN 일부는 VIX로 추정한 값입니다. 자동 갱신이 한 번 돌면 실제 값으로 바뀝니다.");
+  if((Date.now()-Date.parse(m.as_of+"T21:00:00Z"))/864e5>5)note("자료가 5일 넘게 갱신되지 않았습니다. 주문 전에 날짜를 꼭 확인하세요.");
+  S==="mix"?viewMix(d):viewVxn(d);compare(d);record(d);
+}
+function pick(s,focus){S=s;store("tab",s);if(D)render();if(focus)$("tab-"+s).focus()}
+for(const k of["mix","vxn"]){const b=$("tab-"+k);b.setAttribute("aria-selected",S===k);b.onclick=()=>pick(k);b.onkeydown=e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();pick(k==="mix"?"vxn":"mix",true)}}}
+$("fs").onclick=()=>{const e=$("live");(e.requestFullscreen||e.webkitRequestFullscreen||(()=>{location.search=S==="mix"?"?live=2":"?live=1"})).call(e)};
 let seen="";
-function load(){fetch("data.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{const k=d.as_of+d.updated_utc;if(k!==seen){render(d);seen=k}}).catch(()=>{if(!seen)$("asof").textContent=$("ld").textContent="자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요."})}
+function load(){fetch("data.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{const k=d.as_of+d.updated_utc;if(k!==seen){D=d;render();seen=k}}).catch(()=>{if(!seen)$("asof").textContent=$("ld").textContent="자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요."})}
 load();setInterval(load,3e5);
 </script>
 </body>

@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 import yfinance as yf
 
+from mix import compute_mix
 from strategy import compute
 
 CBOE = "https://cdn.cboe.com/api/global/us_indices/daily_prices/VXN_History.csv"
@@ -49,6 +50,22 @@ def vxn():
     return s.sort_index()
 
 
+def mix(full):
+    """나스닥·금·공포지수 전략. 실패하면 직전 값을 그대로 두고, 화면에는 그 값의 기준일이 나온다."""
+    try:
+        g = yahoo("GLD")
+        try:
+            b = yahoo("SGOV")
+        except Exception as ex:  # noqa: BLE001
+            print("SGOV 실패, BIL 로 대체:", ex)
+            b = yahoo("BIL")
+        full = full.assign(gld=g["Close"], gld_adj=g["Adj Close"], bill_adj=b["Adj Close"])
+        return compute_mix(full)[0]
+    except Exception as ex:  # noqa: BLE001
+        print("나스닥·금·공포지수 계산 실패, 직전 값 유지:", ex)
+        return json.loads(OUT.read_text(encoding="utf-8")).get("mix") if OUT.exists() else None
+
+
 def main():
     q, s, t = yahoo("QQQ"), yahoo("SOXS"), yahoo("TQQQ")
     df = pd.DataFrame({"qqq_adj": q["Adj Close"], "qqq": q["Close"], "soxs_adj": s["Adj Close"], "soxs": s["Close"], "tqqq": t["Close"]})
@@ -56,10 +73,13 @@ def main():
     now = datetime.now(NY)
     if now.time() < time(16, 20):  # 장중 값은 쓰지 않는다
         df = df[df.index.date < now.date()]
-    out, _ = compute(df)
+    out, full = compute(df)
+    out["mix"] = m = mix(full)
     out["updated_utc"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(out["as_of"], "A:", out["a"]["action"], "B:", out["b"]["action"], "VXN 대기:", out["pending"])
+    if m:
+        print(m["as_of"], "QQQ:", m["qqq"]["action"], "GLD:", m["gld"]["action"], "누적", m["summary"]["total"], "다음 확인", m["check"])
 
 
 if __name__ == "__main__":
