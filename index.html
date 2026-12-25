@@ -80,12 +80,12 @@ body.only{background:#0b1220;overflow:hidden}body.only main,body.only .lbar{disp
   <section class="card">
     <div class="form">
       <label>계좌 금액 (달러)<input id="amt" type="number" min="0" step="100" inputmode="decimal"></label>
-      <label>규모<select id="scale"><option value="1">전체 (A 100%, B 20%)</option><option value="0.5">절반 (A 50%, B 10%)</option></select></label>
+      <label>투입 비중<select id="scale"><option value="100-30">A 100%, B 30% (최대 수익형)</option><option value="100-20">A 100%, B 20%</option><option value="50-10">A 50%, B 10% (시작용)</option></select></label>
     </div>
     <p class="do" id="qty" style="margin:14px 0 0"></p>
   </section>
   <h2 id="ht"></h2>
-  <section class="card" style="margin-bottom:14px"><dl id="sum"></dl><p class="sub">계좌 기준 A 100%, B 20% 투입, 매매 비용과 대차비용 반영, 세금 제외</p></section>
+  <section class="card" style="margin-bottom:14px"><dl id="sum"></dl><p class="sub" id="basis"></p></section>
   <label class="chk"><input id="only" type="checkbox">거래한 날만 보기</label>
   <section class="card scroll"><table id="hist"></table></section>
 </div>
@@ -105,8 +105,8 @@ function note(t){const p=document.createElement("p");p.className="note";p.textCo
 function live(d){
   const {a,b,price:p,next:n,summary:m,curve:c}=d,T={매수:"G",보유:"G",매도:"D",현금:"N",진입:"D",청산:"G",대기:"N"},ck=(t,k)=>`<p><span>${t}</span><b class="${k?"G":"N"}">${k?"✓ 충족":"✕ 미충족"}</b></p>`,kv=(x,y)=>`<p><span>${x}</span><b>${y}</b></p>`;
   $("ld").textContent=`미국 ${d.as_of} 종가 기준`+(d.pending.length?" · 최신 VXN 발표 대기 중":"");
-  $("la").innerHTML=`<h2>A. TQQQ 매수</h2><div class="big ${T[a.action]}">${a.action}</div><p class="ln">TQQQ ${usd(p.tqqq)}</p><div class="cd">${ck("QQQ &gt; 200일선 "+usd(a.sma200),a.qqq_ok)}${ck(`VXN ${p.vxn} &lt; ${a.vxn_limit}`,a.vxn_ok)}</div>`;
-  $("lb").innerHTML=`<h2>B. SOXS 공매도</h2><div class="big ${b.action==="보유"?"D":T[b.action]}">${b.action}</div><p class="ln">SOXS ${usd(p.soxs)}${b.action==="청산"?` · ${b.reason} ${pct(b.pnl)}`:""}</p><div class="cd">${b.open?kv("진입가 "+usd(b.entry),pct(b.pnl))+kv("익절 / 손절",`${usd(b.tp)} / ${usd(b.sl)}`):ck(`QQQ ${pct(p.chg)} ≤ -0.5%`,b.drop_ok)+ck(`VXN ${p.vxn} ≥ ${b.vxn_limit}`,b.vxn_ok)}</div>`;
+  $("la").innerHTML=`<h2>A. TQQQ 매수 · 계좌의 ${d.size.a}%</h2><div class="big ${T[a.action]}">${a.action}</div><p class="ln">TQQQ ${usd(p.tqqq)}</p><div class="cd">${ck("QQQ &gt; 200일선 "+usd(a.sma200),a.qqq_ok)}${ck(`VXN ${p.vxn} &lt; ${a.vxn_limit}`,a.vxn_ok)}</div>`;
+  $("lb").innerHTML=`<h2>B. SOXS 공매도 · 계좌의 ${d.size.b}%</h2><div class="big ${b.action==="보유"?"D":T[b.action]}">${b.action}</div><p class="ln">SOXS ${usd(p.soxs)}${b.action==="청산"?` · ${b.reason} ${pct(b.pnl)}`:""}</p><div class="cd">${b.open?kv("진입가 "+usd(b.entry),pct(b.pnl))+kv("익절 / 손절",`${usd(b.tp)} / ${usd(b.sl)}`):ck(`QQQ ${pct(p.chg)} ≤ -0.5%`,b.drop_ok)+ck(`VXN ${p.vxn} ≥ ${b.vxn_limit}`,b.vxn_ok)}</div>`;
   let g="";
   if(c&&c.strategy.length>1){const W=600,H=260,v=[0,...c.strategy,...c.qqq],lo=Math.min(...v),hi=Math.max(...v),y=k=>H-6-(k-lo)/(hi-lo||1)*(H-12),L=s=>s.map((k,i)=>`${(i/(s.length-1)*W).toFixed(1)},${y(k).toFixed(1)}`).join(" ");
     g=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="올해 누적 수익 그래프"><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#3a4b67" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/><polyline points="${L(c.qqq)}" fill="none" stroke="#8fa3bd" stroke-width="2.5" vector-effect="non-scaling-stroke"/><polyline points="${L(c.strategy)}" fill="none" stroke="#5fe0a0" stroke-width="4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><div class="lg"><span><i style="background:#5fe0a0"></i>전략 ${pct(m.total)}</span><span><i style="background:#8fa3bd"></i>QQQ ${pct(c.qqq[c.qqq.length-1])}</span></div>`}
@@ -134,10 +134,11 @@ function render(d){
   L.push(b.open?`<b>SOXS 청산:</b> SOXS가 ${usd(b.tp)} 이하 또는 ${usd(b.sl)} 이상으로 마감할 때${b.days_left===1?". 기간이 끝나 가격과 관계없이 청산":""}`:`<b>SOXS 공매도:</b> QQQ가 ${usd(n.b_qqq_below)} 이하, 그리고 VXN이 ${n.b_vxn_above} 이상으로 마감할 때`);
   L.push("<b>그 외:</b> 지금 포지션 유지");
   $("next").innerHTML=L.map(x=>`<li>${x}</li>`).join("");
-  const calc=()=>{const m=Math.max(0,+$("amt").value||0),s=+$("scale").value,q=(w,x)=>Math.floor(m*s*w/x).toLocaleString();store("amt",m);store("scale",s);
-    $("qty").innerHTML=`신호가 나면 TQQQ <b>${q(1,p.tqqq)}주</b> (${usd(p.tqqq)} 기준), SOXS 공매도 <b>${q(.2,p.soxs)}주</b> (${usd(p.soxs)} 기준)입니다.`};
-  $("amt").value=store("amt")||10000;$("scale").value=store("scale")==="1"?"1":"0.5";$("amt").oninput=$("scale").onchange=calc;calc();
+  const calc=()=>{const m=Math.max(0,+$("amt").value||0),s=$("scale").value,[wa,wb]=s.split("-").map(v=>v/100),q=(w,x)=>Math.floor(m*w/x).toLocaleString();store("amt",m);store("scale",s);
+    $("qty").innerHTML=`신호가 나면 TQQQ <b>${q(wa,p.tqqq)}주</b> (${usd(p.tqqq)} 기준), SOXS 공매도 <b>${q(wb,p.soxs)}주</b> (${usd(p.soxs)} 기준)입니다.`};
+  $("amt").value=store("amt")||10000;$("scale").value=["100-30","100-20","50-10"].includes(store("scale"))?store("scale"):"50-10";$("amt").oninput=$("scale").onchange=calc;calc();
   const m=d.summary,wl=(w,t)=>t?`${t}회 (이익 ${w}, 손실 ${t-w})`:"0회";
+  $("basis").textContent=`계좌 기준 A ${d.size.a}%, B ${d.size.b}% 투입, 매매 비용과 대차비용 반영, 세금 제외`;
   $("ht").textContent=`거래 기록 (${m.start}부터)`;
   $("sum").innerHTML=row("누적 수익 (A + B)",pct(m.total))+row("A만 / B만",`${pct(m.a)} / ${pct(m.b)}`)+row("최대 낙폭",pct(m.mdd))+row("A 완료 거래",wl(m.a_wins,m.a_trades))+row("B 완료 거래",wl(m.b_wins,m.b_trades));
   const list=()=>{const f=$("only").checked,H=d.history.filter(h=>!f||["매수","매도"].includes(h.a)||["진입","청산"].includes(h.b));

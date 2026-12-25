@@ -8,7 +8,7 @@ B_DROP, B_VXN_DAYS, B_VXN_K = -0.005, 5, 0.95
 B_TP, B_SL, B_MAX_DAYS = 0.04, 0.20, 5
 HISTORY_START = "2026-01-01"
 # 누적 수익 계산용 투입 비중과 비용 가정
-A_SIZE, B_SIZE = 1.0, 0.2
+A_SIZE, B_SIZE = 1.0, 0.3
 A_COST, B_COST, B_BORROW = 0.0015, 0.003, 0.10
 
 
@@ -114,6 +114,7 @@ def compute(df, start=HISTORY_START):
     b_done, a_done = h[h["b_act"] == "청산"], h[h["a_act"] == "매도"]
 
     return {
+        "size": {"a": round(A_SIZE * 100), "b": round(B_SIZE * 100)},
         "summary": {"start": h.index[0].strftime("%Y-%m-%d"), "total": tot(h["r"]), "a": tot(h["ra"]), "b": tot(h["rb"]),
                     "mdd": _r((eq / eq.cummax().clip(lower=1) - 1).min() * 100, 1),
                     "a_trades": len(a_done), "a_wins": int((a_done["a_pnl"] > 0).sum()),
