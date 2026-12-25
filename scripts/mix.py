@@ -19,6 +19,7 @@ TREND_DAYS = 200
 BAND = 0.05
 COST = 0.0015
 STOP, YEAR = 0.50, 252
+SHARE_Q = W_QQQ / (W_QQQ + W_GLD)  # 공포지수 칸을 뺀 나머지에서 나스닥이 차지하는 몫
 
 
 class NYSE(AbstractHolidayCalendar):
@@ -45,21 +46,19 @@ def next_check(d):
     return d
 
 
-def compute_mix(df, start=HISTORY_START):
-    """df: strategy.compute 가 돌려준 표에 gld, gld_adj, bill_adj 열을 더한 것."""
-    df = df.copy()
-    if df[["gld", "gld_adj", "bill_adj"]].iloc[-1].isna().any():
-        raise ValueError("GLD 또는 미국채 ETF의 마지막 날 시세가 없습니다")
-    df[["gld", "gld_adj", "bill_adj"]] = df[["gld", "gld_adj", "bill_adj"]].ffill()
+def simulate(df, start, log=None):
+    """start 뒤 첫 거래일부터 55 / 25 / 20으로 새로 시작해 하루씩 계산한다.
+
+    df 에는 qqq_adj, gld_adj, bill_adj, r 열이 있어야 한다. log 에 리스트를 주면 하루하루의 상태를 담는다.
+    """
     idx, n = df.index, len(df)
-    sma = {k: df[k + "_adj"].rolling(TREND_DAYS).mean() for k in ("qqq", "gld")}
-    up_q, up_g = ((df[k + "_adj"] > sma[k]).to_numpy() for k in ("qqq", "gld"))
+    avg = {k: df[k + "_adj"].rolling(TREND_DAYS).mean() for k in ("qqq", "gld")}
+    up_q, up_g = ((df[k + "_adj"] > avg[k]).to_numpy() for k in ("qqq", "gld"))
     rq, rg, rb = (df[k + "_adj"].pct_change().fillna(0).to_numpy() for k in ("qqq", "gld", "bill"))
     rv = df["r"].to_numpy()
     paper = np.cumprod(1 + rv)  # 중단 중에도 계속 계산하는 공포지수 전략 성적
     mon = idx.month.to_numpy()
     month_end = np.append(mon[1:] != mon[:-1], next_day(idx[-1]).month != mon[-1])
-    share_q = W_QQQ / (W_QQQ + W_GLD)
 
     first = int(idx.searchsorted(pd.Timestamp(start)))
     base = first - 1
@@ -70,7 +69,7 @@ def compute_mix(df, start=HISTORY_START):
     have_q, have_g = want_q, want_g  # 실제로 들고 있는지 (다음 거래일 종가에 바뀐다)
     vxn_on, off, nav, peak, order = True, None, 1.0, 1.0, False
     side_q = side_g = 1.0  # 칸별 성적
-    rows, eq, adjusts = [], [], 0
+    eq, adjusts = [], 0
 
     for i in range(first, n):
         q, g, c = q * (1 + rq[i]), g * (1 + rg[i]), c * (1 + rb[i])
@@ -86,9 +85,9 @@ def compute_mix(df, start=HISTORY_START):
 
         if order:  # 전날 월말 확인에서 정한 대로 맞춘다
             core = q + g + c
-            fee = COST * (abs(core * share_q * want_q - q) + abs(core * (1 - share_q) * want_g - g))
+            fee = COST * (abs(core * SHARE_Q * want_q - q) + abs(core * (1 - SHARE_Q) * want_g - g))
             core -= fee
-            q, g = core * share_q * want_q, core * (1 - share_q) * want_g
+            q, g = core * SHARE_Q * want_q, core * (1 - SHARE_Q) * want_g
             c = core - q - g
             side_q *= 1 - COST * (have_q != want_q)
             side_g *= 1 - COST * (have_g != want_g)
@@ -112,48 +111,68 @@ def compute_mix(df, start=HISTORY_START):
             if want_g != have_g:
                 act_g = "매수" if want_g else "매도"
             core = q + g + c
-            gap = max(abs(q - core * share_q * want_q), abs(g - core * (1 - share_q) * want_g)) / total
+            gap = max(abs(q - core * SHARE_Q * want_q), abs(g - core * (1 - SHARE_Q) * want_g)) / total
             order = moved or gap > BAND or want_q != have_q or want_g != have_g
 
         total = q + g + c + v
         eq.append(total)
-        x = df.iloc[i]
-        rows.append({
-            "date": idx[i].strftime("%Y-%m-%d"), "q": act_q, "g": act_g,
-            "a": x["a_act"] if vxn_on else "중단", "b": x["b_act"] if vxn_on else "중단",
-            "w": [round(k / total * 100) for k in (q, g, v)],
-            "day": _r((total / (eq[-2] if len(eq) > 1 else 1) - 1) * 100), "cum": _r((total - 1) * 100, 1),
-            "qqq": _r(x["qqq"]), "gld": _r(x["gld"]), "memo": ", ".join(memo),
-        })
+        if log is not None:
+            log.append({"i": i, "q": act_q, "g": act_g, "vxn_on": vxn_on, "w": [round(k / total * 100) for k in (q, g, v)],
+                        "total": total, "memo": ", ".join(memo)})
 
-    eq = pd.Series(eq, idx[first:])
-    t, last = df.iloc[-1], n - 1
-    qb = df["qqq_adj"].iloc[first:] / df["qqq_adj"].iloc[base]
+    return pd.Series(eq, idx[first:]), {
+        "base": base, "avg": avg, "up_q": bool(up_q[-1]), "up_g": bool(up_g[-1]), "want_q": want_q, "want_g": want_g,
+        "q": q, "g": g, "c": c, "v": v, "vxn_on": vxn_on, "off": off, "drawdown": nav / peak - 1, "order": order,
+        "adjusts": adjusts, "side_q": side_q, "side_g": side_g, "paper": paper[-1] / paper[base],
+    }
+
+
+def compute_mix(df, start=HISTORY_START):
+    """df: strategy.compute 가 돌려준 표에 gld, gld_adj, bill_adj 열을 더한 것."""
+    df = df.copy()
+    if df[["gld", "gld_adj", "bill_adj"]].iloc[-1].isna().any():
+        raise ValueError("GLD 또는 미국채 ETF의 마지막 날 시세가 없습니다")
+    df[["gld", "gld_adj", "bill_adj"]] = df[["gld", "gld_adj", "bill_adj"]].ffill()
+    log = []
+    eq, s = simulate(df, start, log)
+    idx, end = df.index, eq.iloc[-1]
+
+    rows, before = [], 1.0
+    for d in log:
+        x = df.iloc[d["i"]]
+        rows.append({
+            "date": idx[d["i"]].strftime("%Y-%m-%d"), "q": d["q"], "g": d["g"],
+            "a": x["a_act"] if d["vxn_on"] else "중단", "b": x["b_act"] if d["vxn_on"] else "중단", "w": d["w"],
+            "day": _r((d["total"] / before - 1) * 100), "cum": _r((d["total"] - 1) * 100, 1),
+            "qqq": _r(x["qqq"]), "gld": _r(x["gld"]), "memo": d["memo"],
+        })
+        before = d["total"]
+
+    t, core = df.iloc[-1], s["q"] + s["g"] + s["c"]
+    qb = df["qqq_adj"].iloc[s["base"] + 1:] / df["qqq_adj"].iloc[s["base"]]
 
     def side(k, act, target, up):
-        price, avg = t[k], sma[k].iloc[-1]
+        price, avg = t[k], s["avg"][k].iloc[-1]
         return {"action": act, "target": round(target * 100), "price": _r(price), "sma200": _r(avg),
-                "gap": _r((t[k + "_adj"] / avg - 1) * 100, 1), "above": bool(up[last])}
+                "gap": _r((t[k + "_adj"] / avg - 1) * 100, 1), "above": up}
 
-    order_day = next_day(idx[-1])
     out = {
         "as_of": idx[-1].strftime("%Y-%m-%d"),
-        "qqq": side("qqq", rows[-1]["q"], W_QQQ, up_q),
-        "gld": side("gld", rows[-1]["g"], W_GLD, up_g),
-        "vxn": {"on": vxn_on, "target": round(W_VXN * 100), "tqqq": round(W_VXN * A_SIZE * 100), "soxs": round(W_VXN * B_SIZE * 100),
-                "drawdown": _r((nav / peak - 1) * 100, 1) if vxn_on else None, "stop": round(STOP * 100),
-                "off_since": None if vxn_on else idx[off].strftime("%Y-%m-%d")},
-        "now": {"qqq": _r(q / eq.iloc[-1] * 100, 1), "gld": _r(g / eq.iloc[-1] * 100, 1), "vxn": _r(v / eq.iloc[-1] * 100, 1),
-                "bill": _r(c / eq.iloc[-1] * 100, 1)},
+        "qqq": side("qqq", rows[-1]["q"], W_QQQ, s["up_q"]),
+        "gld": side("gld", rows[-1]["g"], W_GLD, s["up_g"]),
+        "vxn": {"on": s["vxn_on"], "target": round(W_VXN * 100), "tqqq": round(W_VXN * A_SIZE * 100),
+                "soxs": round(W_VXN * B_SIZE * 100), "drawdown": _r(s["drawdown"] * 100, 1) if s["vxn_on"] else None,
+                "stop": round(STOP * 100), "off_since": None if s["vxn_on"] else idx[s["off"]].strftime("%Y-%m-%d")},
+        "now": {"qqq": _r(s["q"] / end * 100, 1), "gld": _r(s["g"] / end * 100, 1), "vxn": _r(s["v"] / end * 100, 1),
+                "bill": _r(s["c"] / end * 100, 1)},
         # 월말 신호대로 맞출 때 전체 금액에서 차지할 비중
-        "goal": {"qqq": round((q + g + c) * share_q * want_q / eq.iloc[-1] * 100),
-                 "gld": round((q + g + c) * (1 - share_q) * want_g / eq.iloc[-1] * 100)},
-        "order": order_day.strftime("%Y-%m-%d") if order else None,
+        "goal": {"qqq": round(core * SHARE_Q * s["want_q"] / end * 100), "gld": round(core * (1 - SHARE_Q) * s["want_g"] / end * 100)},
+        "order": next_day(idx[-1]).strftime("%Y-%m-%d") if s["order"] else None,
         "check": next_check(idx[-1]).strftime("%Y-%m-%d"),
-        "summary": {"start": idx[first].strftime("%Y-%m-%d"), "total": _r((eq.iloc[-1] - 1) * 100, 1),
-                    "mdd": _r((eq / eq.cummax().clip(lower=1) - 1).min() * 100, 1), "adjusts": adjusts,
-                    "qqq": _r((side_q - 1) * 100, 1), "gld": _r((side_g - 1) * 100, 1),
-                    "vxn": _r((paper[-1] / paper[base] - 1) * 100, 1),
+        "summary": {"start": eq.index[0].strftime("%Y-%m-%d"), "total": _r((end - 1) * 100, 1),
+                    "mdd": _r((eq / eq.cummax().clip(lower=1) - 1).min() * 100, 1), "adjusts": s["adjusts"],
+                    "qqq": _r((s["side_q"] - 1) * 100, 1), "gld": _r((s["side_g"] - 1) * 100, 1),
+                    "vxn": _r((s["paper"] - 1) * 100, 1),
                     "hold": _r((qb.iloc[-1] - 1) * 100, 1), "hold_mdd": _r((qb / qb.cummax().clip(lower=1) - 1).min() * 100, 1)},
         "curve": {"strategy": [_r((k - 1) * 100, 1) for k in eq], "qqq": [_r((k - 1) * 100, 1) for k in qb]},
         "history": rows[::-1],

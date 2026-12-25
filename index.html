@@ -59,8 +59,10 @@ footer{margin-top:28px;color:var(--sub);font-size:.85rem}
 .ln{font-size:1.65cqw;color:#c3d0e0;margin:0}.mix .ln{font-size:1.55cqw}.cd{margin-top:auto}
 .cd p{display:flex;justify-content:space-between;gap:1cqw;margin:0;padding:.75cqw 0;border-top:1px solid #2b3a53;font-size:1.5cqw}.cd b{white-space:nowrap}
 .two{display:grid;gap:1cqw;margin-top:1cqw}.two span{display:block;font-size:1.45cqw;color:#c3d0e0}.two b{display:block;font-size:3.7cqw;line-height:1.2;font-weight:800;letter-spacing:-.02em}
-.yt{display:flex;align-items:baseline;gap:1cqw;margin:.3cqw 0 .8cqw}.yt b{font-size:3.8cqw;line-height:1.1}.yt span{font-size:1.5cqw;color:#a9b8cb;white-space:nowrap}.mix .yt{flex-wrap:wrap;gap:0 .9cqw}.mix .yt b{font-size:3.4cqw}.mix .yt span{font-size:1.35cqw}
-.bx svg{flex:1;min-height:0;width:100%}.ls{stroke-width:.21cqw}.lq{stroke-width:.13cqw}.lg{display:flex;gap:1.8cqw;font-size:1.35cqw;color:#c3d0e0;margin-top:.7cqw}.lg i{display:inline-block;width:1.8cqw;height:.35cqw;border-radius:1cqw;margin-right:.5cqw;vertical-align:middle}
+.yt{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 1cqw;margin:.3cqw 0 .8cqw}.yt b{font-size:3.8cqw;line-height:1.1}.yt span{font-size:1.5cqw;color:#a9b8cb;white-space:nowrap}.mix .yt{gap:0 .9cqw}.mix .yt b{font-size:3.4cqw}.mix .yt span{font-size:1.35cqw}
+.bx svg{flex:1;min-height:0;width:100%}.ls{stroke-width:.21cqw}.lq{stroke-width:.13cqw}.ax{display:flex;justify-content:space-between;font-size:1.2cqw;color:#a9b8cb;margin-top:.3cqw}.lg{display:flex;gap:1.8cqw;font-size:1.35cqw;color:#c3d0e0;margin-top:.5cqw}
+.live .yr{display:inline-block;width:2.75em;margin:0;padding:0;font:inherit;color:#eef3fa;text-align:center;background:none;border:0;border-bottom:.13cqw dashed #6c83a5;border-radius:0;appearance:textfield;-moz-appearance:textfield}.live .yr::-webkit-inner-spin-button{display:none}
+body.only .live .yr{border-color:transparent}.live .yr:hover,.live .yr:focus{border-color:#ffd27a!important;outline:0}.lg span{white-space:nowrap}.mix .lg{gap:1.2cqw;font-size:1.25cqw}.mix .bx h2.t{font-size:1.5cqw}.lg i{display:inline-block;width:1.8cqw;height:.35cqw;border-radius:1cqw;margin-right:.5cqw;vertical-align:middle}
 .nx{display:grid;grid-template-columns:auto 1fr 1fr;gap:2cqw;align-items:center;background:#1b2a44;border-radius:1.2cqw;padding:1.3cqw 1.8cqw;font-size:1.65cqw}
 .mix .nx{grid-template-columns:auto 1.15fr 1fr 1.12fr;font-size:1.5cqw}
 .nx strong{font-size:1.65cqw;color:#ffd27a}.nx p{margin:0;line-height:1.4}.nx b{display:block}
@@ -68,9 +70,11 @@ footer{margin-top:28px;color:var(--sub);font-size:.85rem}
 .lbar{max-width:860px;margin:0 auto;padding:14px 16px 0;display:flex;flex-wrap:wrap;gap:10px}
 .lbar a,.lbar button{font:inherit;font-size:.94rem;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 14px;text-decoration:none;cursor:pointer}
 .lbar :focus-visible{outline:2px solid var(--buy);outline-offset:1px}
+.lbar label{display:flex;align-items:center;gap:8px;font-size:.94rem;font-weight:600;margin-right:auto}.lbar input{width:6.2em;margin:0;padding:8px 10px;background:var(--card)}.lhint{max-width:860px;margin:6px auto 0;padding:0 16px}
+@media(max-width:700px){.live .yr{pointer-events:none;border-color:transparent}.lbar label{flex-basis:100%}}
 .live:fullscreen{max-width:none;aspect-ratio:auto;width:100vw;height:100vh;display:grid;place-items:center}
 .live:fullscreen .st{width:min(100vw,177.78vh);height:min(100vh,56.25vw)}
-body.only{background:#0b1220;overflow:hidden}body.only main,body.only .lbar,body.only .tabs{display:none}body.only .live{width:min(100vw,177.78vh);max-width:none}
+body.only{background:#0b1220;overflow:hidden}body.only main,body.only .lbar,body.only .lhint,body.only .tabs{display:none}body.only .live{width:min(100vw,177.78vh);max-width:none}
 </style>
 </head>
 <body>
@@ -83,9 +87,10 @@ body.only{background:#0b1220;overflow:hidden}body.only main,body.only .lbar,body
     <div class="ck"><div><span>한국</span><b id="kr"></b></div><div><span>뉴욕</span><b id="ny"></b></div></div></header>
   <div class="mid" id="lm"></div>
   <div class="nx" id="ln"></div>
-  <p class="dis">규칙을 그대로 따랐다고 가정한 계산이며 실제 매매 기록이 아닙니다. 투자 권유가 아니며, 투자 판단과 책임은 본인에게 있습니다.</p>
+  <p class="dis" id="dis">규칙을 그대로 따랐다고 가정한 계산이며 실제 매매 기록이 아닙니다. 투자 권유가 아니며, 투자 판단과 책임은 본인에게 있습니다.</p>
 </div></section>
-<div class="lbar"><button id="fs" type="button">방송 화면 전체보기</button><a id="lo" href="?live=2" target="_blank" rel="noopener">방송 화면만 열기</a></div>
+<div class="lbar"><label>누적 수익 시작 연도<input id="yr" type="number" min="2001" step="1" inputmode="numeric"></label><button id="fs" type="button">방송 화면 전체보기</button><a id="lo" href="?live=2" target="_blank" rel="noopener">방송 화면만 열기</a></div>
+<p class="sub lhint" id="yh"></p>
 <main>
 <h2 style="margin-top:0;font-size:1.5rem" id="mt">자세히 보기</h2>
 <p class="sub" id="asof">불러오는 중</p>
@@ -146,7 +151,7 @@ body.only{background:#0b1220;overflow:hidden}body.only main,body.only .lbar,body
 </footer>
 </main>
 <script>
-const $=i=>document.getElementById(i),usd=v=>v==null?"-":"$"+v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}),pct=v=>v==null?"-":(v>0?"+":"")+v+"%";
+const $=i=>document.getElementById(i),usd=v=>v==null?"-":"$"+v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}),pct=v=>v==null?"-":(v>0?"+":"")+(Math.abs(v)<1000?v:Math.round(v).toLocaleString("en-US"))+"%";
 const tone={매수:"g",보유:"g",매도:"r",현금:"n",진입:"r",청산:"g",대기:"n",중단:"n"},ok=b=>b?"✓ 충족":"✕ 미충족",bTone=a=>a==="보유"?"r":tone[a];
 const T={매수:"G",보유:"G",매도:"D",현금:"N",진입:"D",청산:"G",대기:"N",중단:"N"},bT=a=>a==="보유"?"D":T[a];
 const row=(a,b)=>`<div><dt>${a}</dt><dd>${b}</dd></div>`,kv=(x,y)=>`<p><span>${x}</span><b>${y}</b></p>`,ck=(t,k)=>`<p><span>${t}</span><b class="${k?"G":"N"}">${k?"✓ 충족":"✕ 미충족"}</b></p>`;
@@ -160,12 +165,26 @@ let S=LIVE?(Q.get("live")==="2"?"mix":"vxn"):(Q.get("s")||store("tab")||"mix"),D
 if(!NAME[S])S="mix";
 if(LIVE)document.body.classList.add("only");
 
-function chart(c,total){
-  if(!c||c.strategy.length<2)return"";
-  const W=600,H=260,v=[0,...c.strategy,...c.qqq],lo=Math.min(...v),hi=Math.max(...v),y=k=>H-6-(k-lo)/(hi-lo||1)*(H-12),L=s=>s.map((k,i)=>`${(i/(s.length-1)*W).toFixed(1)},${y(k).toFixed(1)}`).join(" ");
-  return`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="올해 누적 수익 그래프"><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#3a4b67" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/><polyline points="${L(c.qqq)}" class="lq" fill="none" stroke="#8fa3bd" vector-effect="non-scaling-stroke"/><polyline points="${L(c.strategy)}" class="ls" fill="none" stroke="#5fe0a0" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><div class="lg"><span><i style="background:#5fe0a0"></i>전략 ${pct(total)}</span><span><i style="background:#8fa3bd"></i>QQQ ${pct(c.qqq[c.qqq.length-1])}</span></div>`;
+// 누적 수익을 셀 시작 연도. 주소의 from, 이 브라우저에 저장한 값, 기본(2026년) 순서로 쓴다.
+let Y=+(Q.get("from")||(LIVE?0:store("from"))||0),YD=null;
+const y0=()=>+D.summary.start.slice(0,4),yMax=()=>+D.as_of.slice(0,4),yMin=()=>YD?+Object.keys(YD.years)[0]:y0(),clampY=v=>Math.min(yMax(),Math.max(yMin(),Math.round(+v)||y0()));
+function setYear(v){
+  Y=clampY(v);if(LIVE){Q.set("from",Y);history.replaceState(null,"","?"+Q)}else store("from",Y);
+  render();$("yr").value=Y;$("yh").textContent=hint(+v)}
+const hint=v=>!YD?"연도별 자료를 준비하고 있습니다. 잠시 뒤 다시 넣어 주세요.":(v&&v<yMin()?`공포지수 자료가 ${yMin()}년부터 있어 ${yMin()}년으로 바꿨습니다. `:v>yMax()?`${yMax()}년까지 넣을 수 있습니다. `:"")+`${yMin()}~${yMax()}년을 직접 넣을 수 있습니다. ${yMin()}년은 6월부터 계산하고, 2010년 3월 이전의 TQQQ와 SOXS는 지수로 복원한 값입니다.`;
+// 고른 연도부터의 성적. 2026년은 매일 자료를 그대로, 다른 해는 years.json 을 쓴다.
+function since(s){
+  const m=s==="mix"?D.mix:D,y=clampY(Y),r=y!==y0()&&YD&&YD.years[y],k=v=>1+v/100;
+  if(r)return{y,total:r[s][0],mdd:r[s][1],avg:y<yMax()?r[s][2]:null,q:r.qqq,s:r.c[s],b:r.c.qqq,end:YD.as_of};
+  return{y:y0(),total:m.summary.total,mdd:m.summary.mdd,avg:null,q:D.mix?[D.mix.summary.hold,D.mix.summary.hold_mdd]:null,s:m.curve.strategy.map(k),b:m.curve.qqq.map(k),end:m.as_of};
 }
-const curveBox=(m,c)=>`<div class="bx"><h2>${m.start.slice(0,4)}년부터 누적 수익 (계산)</h2><div class="yt"><b class="${m.total<0?"D":"G"}">${pct(m.total)}</b><span>최대 낙폭 ${pct(m.mdd)}</span></div>${chart(c,m.total)}</div>`;
+const from=y=>y===2001?"년 6월부터":"년부터";
+function chart(c){
+  if(c.s.length<2)return"";
+  const log=c.y<yMax(),z=log?Math.log:x=>x,S=c.s.map(z),B=c.b.map(z),W=600,H=260,v=[z(1),...S,...B],lo=Math.min(...v),hi=Math.max(...v),y=k=>H-6-(k-lo)/(hi-lo||1)*(H-12),L=s=>s.map((k,i)=>`${(i/(s.length-1)*W).toFixed(1)},${y(k).toFixed(1)}`).join(" ");
+  return`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="누적 수익 그래프"><line x1="0" x2="${W}" y1="${y(z(1))}" y2="${y(z(1))}" stroke="#3a4b67" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/><polyline points="${L(B)}" class="lq" fill="none" stroke="#8fa3bd" vector-effect="non-scaling-stroke"/><polyline points="${L(S)}" class="ls" fill="none" stroke="#5fe0a0" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><div class="ax"><span>${c.y}.${c.y===2001?6:1}</span>${log?"<span>로그 눈금</span>":""}<span>${c.end.slice(0,4)}.${+c.end.slice(5,7)}</span></div><div class="lg"><span><i style="background:#5fe0a0"></i>전략 ${pct(c.total)}</span><span><i style="background:#8fa3bd"></i>QQQ ${pct(c.q?c.q[0]:Math.round((c.b[c.b.length-1]-1)*1000)/10)}</span></div>`;
+}
+const curveBox=c=>`<div class="bx"><h2${c.y===2001?' class="t"':""}><input class="yr" type="number" inputmode="numeric" min="${yMin()}" max="${yMax()}" value="${c.y}" aria-label="누적 수익 시작 연도" title="연도를 직접 넣어 보세요">${from(c.y)} 누적 수익 (계산)</h2><div class="yt"><b class="${c.total<0?"D":"G"}">${pct(c.total)}</b><span>${c.avg==null?"":`연평균 ${pct(c.avg)}, `}최대 낙폭 ${pct(c.mdd)}</span></div>${chart(c)}</div>`;
 // 공포지수 전략에서 다음에 볼 가격. 방송 화면과 아래 목록이 같이 쓴다.
 function watch(d){const {a,b,next:n}=d;return[
   a.on?["TQQQ 매도",`QQQ ${usd(n.a_qqq_above)} 이하 또는 VXN ${n.a_vxn_below} 이상`]:["TQQQ 매수",`QQQ ${usd(n.a_qqq_above)} 위, VXN ${n.a_vxn_below} 아래`],
@@ -175,13 +194,13 @@ const cell=([t,x])=>`<p><b>${t}</b>${x}</p>`;
 function liveVxn(d){
   const {a,b,price:p}=d;
   $("lm").innerHTML=`<div class="bx"><h2>A. TQQQ 매수 · 계좌의 ${d.size.a}%</h2><div class="big ${T[a.action]}">${a.action}</div><p class="ln">TQQQ ${usd(p.tqqq)}</p><div class="cd">${ck("QQQ &gt; 200일선 "+usd(a.sma200),a.qqq_ok)}${ck(`VXN ${p.vxn} &lt; ${a.vxn_limit}`,a.vxn_ok)}</div></div>`+
-    `<div class="bx"><h2>B. SOXS 공매도 · 계좌의 ${d.size.b}%</h2><div class="big ${bT(b.action)}">${b.action}</div><p class="ln">SOXS ${usd(p.soxs)}${b.action==="청산"?` · ${b.reason} ${pct(b.pnl)}`:""}</p><div class="cd">${b.open?kv("진입가 "+usd(b.entry),pct(b.pnl))+kv("익절 / 손절",`${usd(b.tp)} / ${usd(b.sl)}`):ck(`QQQ ${pct(p.chg)} ≤ -0.5%`,b.drop_ok)+ck(`VXN ${p.vxn} ≥ ${b.vxn_limit}`,b.vxn_ok)}</div></div>`+curveBox(d.summary,d.curve);
+    `<div class="bx"><h2>B. SOXS 공매도 · 계좌의 ${d.size.b}%</h2><div class="big ${bT(b.action)}">${b.action}</div><p class="ln">SOXS ${usd(p.soxs)}${b.action==="청산"?` · ${b.reason} ${pct(b.pnl)}`:""}</p><div class="cd">${b.open?kv("진입가 "+usd(b.entry),pct(b.pnl))+kv("익절 / 손절",`${usd(b.tp)} / ${usd(b.sl)}`):ck(`QQQ ${pct(p.chg)} ≤ -0.5%`,b.drop_ok)+ck(`VXN ${p.vxn} ≥ ${b.vxn_limit}`,b.vxn_ok)}</div></div>`+curveBox(since("vxn"));
   $("ln").innerHTML=`<strong>다음 마감에<br>볼 것</strong>`+watch(d).map(cell).join("");
 }
 const wait={보유:t=>`${t} 보유 중`,대기:()=>"미국채 ETF로 대기",매수:()=>"다음 거래일 마감에 매수",매도:()=>"다음 거래일 마감에 매도"};
 function liveMix(d){
   const m=d.mix,{vxn:v}=m,box=(n,t,x)=>`<div class="bx"><h2>${n} ${t} · ${x.target}%</h2><div class="big ${T[x.action]}">${x.action}</div><p class="ln">${wait[x.action](t)}</p><div class="cd">${kv(t+" 종가",usd(x.price))}${kv("200일 평균",usd(x.sma200))}${kv("평균 대비",`<span class="${x.above?"G":"D"}">${pct(x.gap)}</span>`)}</div></div>`;
-  $("lm").innerHTML=box("나스닥","QQQ",m.qqq)+box("금","GLD",m.gld)+`<div class="bx"><h2>공포지수 전략 · ${v.target}%</h2>`+(v.on?`<div class="two"><div><span>TQQQ 매수 · 전체의 ${v.tqqq}%</span><b class="${T[d.a.action]}">${d.a.action}</b></div><div><span>SOXS 공매도 · 전체의 ${v.soxs}%</span><b class="${bT(d.b.action)}">${d.b.action}</b></div></div><div class="cd">${kv("공포지수 VXN",d.price.vxn)}${kv("고점 대비",pct(v.drawdown))}</div>`:`<div class="big N">중단</div><p class="ln">${md(v.off_since)}부터 쉬는 중</p>`)+`</div>`+curveBox(m.summary,m.curve);
+  $("lm").innerHTML=box("나스닥","QQQ",m.qqq)+box("금","GLD",m.gld)+`<div class="bx"><h2>공포지수 전략 · ${v.target}%</h2>`+(v.on?`<div class="two"><div><span>TQQQ 매수 · 전체의 ${v.tqqq}%</span><b class="${T[d.a.action]}">${d.a.action}</b></div><div><span>SOXS 공매도 · 전체의 ${v.soxs}%</span><b class="${bT(d.b.action)}">${d.b.action}</b></div></div><div class="cd">${kv("공포지수 VXN",d.price.vxn)}${kv("고점 대비",pct(v.drawdown))}</div>`:`<div class="big N">중단</div><p class="ln">${md(v.off_since)}부터 쉬는 중</p>`)+`</div>`+curveBox(since("mix"));
   $("ln").innerHTML=(m.order?`<strong>다음 거래일<br>할 일</strong>`+cell([`${md(m.order)} 마감에 비중 맞추기`,plan(m)]):`<strong>다음에<br>볼 것</strong>`+cell([`${md(m.check)} 마감 월말 확인`,"200일 평균 위면 보유, 아래면 대기"]))+(v.on?watch(d).map(cell).join(""):cell(["공포지수 칸","1년 뒤부터 월말마다 재개 확인"]));
 }
 // 월말에 정한 다음 거래일 목표
@@ -193,7 +212,9 @@ function live(){
   if(!m){$("ld").textContent="자료를 준비하고 있습니다";$("lm").innerHTML=$("ln").innerHTML="";return}
   $("ld").textContent=`오늘의 포지션 · 미국 ${m.as_of} 종가 기준`+(D.pending.length?" · 최신 VXN 발표 대기 중":"");
   S==="mix"?liveMix(D):liveVxn(D);
+  $("dis").textContent=(clampY(Y)<=2010?"규칙대로 했다고 가정한 계산이며 실제 매매 기록이 아닙니다. 2010년 3월 이전 TQQQ와 SOXS는 지수로 복원했습니다.":"규칙을 그대로 따랐다고 가정한 계산이며 실제 매매 기록이 아닙니다.")+" 투자 권유가 아니며, 투자 판단과 책임은 본인에게 있습니다.";
 }
+const liveUrl=()=>`?live=${S==="mix"?2:1}`+(clampY(Y)===y0()?"":`&from=${clampY(Y)}`);
 function tick(){const f=z=>new Date().toLocaleTimeString("ko-KR",{timeZone:z,hour:"2-digit",minute:"2-digit",hour12:false});$("kr").textContent=f("Asia/Seoul");$("ny").textContent=f("America/New_York")}
 tick();setInterval(tick,1000);
 
@@ -226,8 +247,8 @@ function viewMix(d){
   $("mamt").value=store("amt")||10000;$("mamt").oninput=calc;calc();
 }
 function compare(d){
-  const m=d.mix,s=d.summary,h=m?m.summary:null,on=k=>S===k?' class="on"':"",c=(a,b,k="")=>`<td${on(k)}><b class="${a<0?"tr":"tg"}">${pct(a)}</b><small>낙폭 ${pct(b)}</small></td>`;
-  const rows=[[`${s.start.slice(0,4)}년<br><small>${md(d.as_of)}까지</small>`,h?[h.total,h.mdd]:null,[s.total,s.mdd],h?[h.hold,h.hold_mdd]:null],["2010.3~<wbr>2026.12<br><small>연평균</small>",[19,-22],[47,-43],[18,-35]],["2001.6~<wbr>2010.3<br><small>연평균</small>",[7,-25],[-23,-95],[1,-59]],["2001.6~<wbr>2026.12<br><small>연평균</small>",[14,-25],[18,-95],[12,-59]]];
+  const a_=d.mix?since("mix"):null,v_=since("vxn"),on=k=>S===k?' class="on"':"",c=(a,b,k="")=>`<td${on(k)}><b class="${a<0?"tr":"tg"}">${pct(a)}</b><small>낙폭 ${pct(b)}</small></td>`;
+  const rows=[[`${v_.y}${from(v_.y)}<br><small>${md(v_.end)}까지 누적</small>`,a_?[a_.total,a_.mdd]:null,[v_.total,v_.mdd],v_.q],["2010.3~<wbr>2026.12<br><small>연평균</small>",[19,-22],[47,-43],[18,-35]],["2001.6~<wbr>2010.3<br><small>연평균</small>",[7,-25],[-23,-95],[1,-59]],["2001.6~<wbr>2026.12<br><small>연평균</small>",[14,-25],[18,-95],[12,-59]]];
   $("cmp").innerHTML=`<thead><tr><td></td><th scope="col"${on("mix")}>나스닥·금·<wbr>공포지수</th><th scope="col"${on("vxn")}>나스닥 공포지수</th><th scope="col">QQQ만 보유</th></tr></thead><tbody>`+rows.map(([t,x,y,z])=>`<tr><th scope="row">${t}</th>${x?c(...x,"mix"):`<td${on("mix")}>-</td>`}${c(...y,"vxn")}${z?c(...z):"<td>-</td>"}</tr>`).join("")+"</tbody>";
 }
 function record(d){
@@ -249,7 +270,7 @@ function record(d){
 function render(){
   const d=D,m=S==="mix"?d.mix:d;live();$("notes").innerHTML="";
   for(const k of["mix","vxn"]){$("tab-"+k).setAttribute("aria-selected",S===k);$("tab-"+k).tabIndex=S===k?0:-1;$("p-"+k).hidden=S!==k||!m;$("f-"+k).hidden=S!==k}
-  $("lo").href=S==="mix"?"?live=2":"?live=1";$("mt").textContent=NAME[S];$("both").hidden=!m;
+  $("lo").href=liveUrl();if(document.activeElement!==$("yr"))$("yr").value=clampY(Y);$("yr").max=yMax();$("yh").textContent=hint();$("mt").textContent=NAME[S];$("both").hidden=!m;
   if(!m){$("asof").textContent="자료를 준비하고 있습니다. 잠시 뒤 자동으로 나타납니다.";return}
   const up=d.updated_utc?new Date(d.updated_utc).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",dateStyle:"medium",timeStyle:"short"}):"";
   $("asof").textContent=`미국 ${m.as_of} 종가 기준${up?` · ${up} 갱신 (한국시간)`:""}`;
@@ -261,9 +282,11 @@ function render(){
 }
 function pick(s,focus){S=s;store("tab",s);if(D)render();if(focus)$("tab-"+s).focus()}
 for(const k of["mix","vxn"]){const b=$("tab-"+k);b.setAttribute("aria-selected",S===k);b.onclick=()=>pick(k);b.onkeydown=e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();pick(k==="mix"?"vxn":"mix",true)}}}
-$("fs").onclick=()=>{const e=$("live");(e.requestFullscreen||e.webkitRequestFullscreen||(()=>{location.search=S==="mix"?"?live=2":"?live=1"})).call(e)};
+$("fs").onclick=()=>{const e=$("live");(e.requestFullscreen||e.webkitRequestFullscreen||(()=>{location.search=liveUrl()})).call(e)};
+$("yr").onchange=e=>setYear(e.target.value);$("live").addEventListener("change",e=>{if(e.target.className==="yr")setYear(e.target.value)});
 let seen="";
-function load(){fetch("data.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{const k=d.as_of+d.updated_utc;if(k!==seen){D=d;render();seen=k}}).catch(()=>{if(!seen)$("asof").textContent=$("ld").textContent="자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요."})}
+const get=f=>fetch(f+"?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()});
+function load(){get("data.json").then(async d=>{const k=d.as_of+d.updated_utc;if(k===seen)return;const y=await get("years.json").catch(()=>null);D=d;YD=y||YD;render();seen=k}).catch(()=>{if(!seen)$("asof").textContent=$("ld").textContent="자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요."})}
 load();setInterval(load,3e5);
 </script>
 </body>

@@ -30,14 +30,18 @@ QQQ 200일선은 배당을 반영한 가격으로 계산하므로 증권사 차�
 - `?live=1`: 나스닥 공포지수 전략
 - `?live=2`: 나스닥·금·공포지수 전략
 
+누적 수익의 시작 연도는 화면의 연도를 눌러 직접 넣거나 주소 끝에 `&from=2015`처럼 붙입니다 (2001년부터, 기본 2026년).
+
 특정 탭으로 바로 열려면 `?s=mix` 또는 `?s=vxn`을 붙입니다.
 
 ## 구성
 
-- `index.html`: 웹페이지. `data.json`을 읽어 보여줍니다.
+- `index.html`: 웹페이지. `data.json`과 `years.json`을 읽어 보여줍니다.
 - `scripts/strategy.py`: 나스닥 공포지수 전략 계산
 - `scripts/mix.py`: 나스닥·금·공포지수 전략 계산
-- `scripts/update.py`: 시세(Yahoo Finance)와 VXN(Cboe)을 받아 `data.json` 갱신
+- `scripts/years.py`: 시작 연도별 누적 성적 계산 (`years.json`)
+- `scripts/update.py`: 시세(Yahoo Finance)와 VXN(Cboe)을 받아 `data.json`, `years.json` 갱신
+- `data/past.csv`: 2025년 말까지의 일간 수익률(%). 한 번 계산해 둔 값이며, 상품이 나오기 전 기간은 지수와 금 시세로 복원했습니다. 공포지수 전략(`r`)은 TQQQ 100%, SOXS 30% 기준입니다.
 - `.github/workflows/daily.yml`: 평일 자동 실행
 
 ## 켜는 방법
