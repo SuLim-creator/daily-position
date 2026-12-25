@@ -30,11 +30,43 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--buy);outline-of
 th,td{padding:9px 12px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}tr:first-child th{border:0}th{color:var(--sub);font-weight:600}
 th:first-child,td:first-child{text-align:left}td.t{font-weight:700}.tg{color:var(--buy)}.tr{color:var(--sell)}.tn{color:var(--sub);font-weight:400}
 footer{margin-top:28px;color:var(--sub);font-size:.85rem}
+
+.live{container-type:inline-size;max-width:1920px;margin:0 auto;aspect-ratio:16/9;background:#0b1220;color:#eef3fa;overflow:hidden}
+.st{height:100%;display:grid;grid-template-rows:auto 1fr auto auto;gap:1.7cqw;padding:2.4cqw 2.8cqw 1.8cqw}
+.st header{display:flex;justify-content:space-between;align-items:flex-end}
+.st h1{font-size:3.3cqw;line-height:1.15;letter-spacing:-.02em}.st .d{font-size:1.5cqw;color:#a9b8cb;margin-top:.5cqw}
+.ck{display:flex;gap:2.4cqw;text-align:right}.ck span{display:block;font-size:1.3cqw;color:#a9b8cb}.ck b{font-size:2.5cqw;line-height:1.2}
+.mid{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:1.5cqw;min-height:0}
+.bx{background:#152034;border-radius:1.2cqw;padding:1.7cqw 1.8cqw;display:flex;flex-direction:column;min-height:0;min-width:0}
+.bx h2{margin:0;font-size:1.75cqw;color:#c3d0e0;font-weight:600}
+.big{font-size:6.4cqw;font-weight:800;line-height:1.15;margin:.5cqw 0 .1cqw;letter-spacing:-.03em}
+.G{color:#5fe0a0}.D{color:#ff8f85}.N{color:#d5dfec}
+.ln{font-size:1.65cqw;color:#c3d0e0;margin:0}.cd{margin-top:auto}
+.cd p{display:flex;justify-content:space-between;gap:1cqw;margin:0;padding:.75cqw 0;border-top:1px solid #2b3a53;font-size:1.5cqw}.cd b{white-space:nowrap}
+.yt{display:flex;align-items:baseline;gap:1cqw;margin:.3cqw 0 .8cqw}.yt b{font-size:3.8cqw;line-height:1.1}.yt span{font-size:1.5cqw;color:#a9b8cb}
+.bx svg{flex:1;min-height:0;width:100%}.lg{display:flex;gap:1.8cqw;font-size:1.35cqw;color:#c3d0e0;margin-top:.7cqw}.lg i{display:inline-block;width:1.8cqw;height:.35cqw;border-radius:1cqw;margin-right:.5cqw;vertical-align:middle}
+.nx{display:grid;grid-template-columns:auto 1fr 1fr;gap:2cqw;align-items:center;background:#1b2a44;border-radius:1.2cqw;padding:1.3cqw 1.8cqw;font-size:1.65cqw}
+.nx strong{font-size:1.65cqw;color:#ffd27a}.nx p{margin:0;line-height:1.4}.nx b{display:block}
+.dis{font-size:1.25cqw;color:#a9b8cb;margin:0;text-align:center}
+.lbar{max-width:860px;margin:0 auto;padding:14px 16px 0;display:flex;flex-wrap:wrap;gap:10px}
+.lbar a,.lbar button{font:inherit;font-size:.94rem;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 14px;text-decoration:none;cursor:pointer}
+.lbar :focus-visible{outline:2px solid var(--buy);outline-offset:1px}
+.live:fullscreen{max-width:none;aspect-ratio:auto;width:100vw;height:100vh;display:grid;place-items:center}
+.live:fullscreen .st{width:min(100vw,177.78vh);height:min(100vh,56.25vw)}
+body.only{background:#0b1220;overflow:hidden}body.only main,body.only .lbar{display:none}body.only .live{width:min(100vw,177.78vh);max-width:none}
 </style>
 </head>
 <body>
+<section class="live" id="live" aria-label="방송용 화면"><div class="st">
+  <header><div><h1>오늘의 포지션</h1><div class="d" id="ld">불러오는 중</div></div>
+    <div class="ck"><div><span>한국</span><b id="kr"></b></div><div><span>뉴욕</span><b id="ny"></b></div></div></header>
+  <div class="mid"><div class="bx" id="la"></div><div class="bx" id="lb"></div><div class="bx" id="lc"></div></div>
+  <div class="nx" id="ln"></div>
+  <p class="dis">규칙을 그대로 따랐다고 가정한 계산이며 실제 매매 기록이 아닙니다. 투자 권유가 아니며, 투자 판단과 책임은 본인에게 있습니다.</p>
+</div></section>
+<div class="lbar"><button id="fs" type="button">방송 화면 전체보기</button><a href="?live=1" target="_blank" rel="noopener">방송 화면만 열기</a></div>
 <main>
-<h1>오늘의 포지션</h1>
+<h2 style="margin-top:0;font-size:1.5rem">자세히 보기</h2>
 <p class="sub" id="asof">불러오는 중</p>
 <div id="notes"></div>
 <div id="app" hidden>
@@ -70,7 +102,23 @@ const row=(a,b)=>`<div><dt>${a}</dt><dd>${b}</dd></div>`;
 const bTone=a=>a==="보유"?"r":tone[a];
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function note(t){const p=document.createElement("p");p.className="note";p.textContent=t;$("notes").append(p)}
+function live(d){
+  const {a,b,price:p,next:n,summary:m,curve:c}=d,T={매수:"G",보유:"G",매도:"D",현금:"N",진입:"D",청산:"G",대기:"N"},ck=(t,k)=>`<p><span>${t}</span><b class="${k?"G":"N"}">${k?"✓ 충족":"✕ 미충족"}</b></p>`,kv=(x,y)=>`<p><span>${x}</span><b>${y}</b></p>`;
+  $("ld").textContent=`미국 ${d.as_of} 종가 기준`+(d.pending.length?" · 최신 VXN 발표 대기 중":"");
+  $("la").innerHTML=`<h2>A. TQQQ 매수</h2><div class="big ${T[a.action]}">${a.action}</div><p class="ln">TQQQ ${usd(p.tqqq)}</p><div class="cd">${ck("QQQ &gt; 200일선 "+usd(a.sma200),a.qqq_ok)}${ck(`VXN ${p.vxn} &lt; ${a.vxn_limit}`,a.vxn_ok)}</div>`;
+  $("lb").innerHTML=`<h2>B. SOXS 공매도</h2><div class="big ${b.action==="보유"?"D":T[b.action]}">${b.action}</div><p class="ln">SOXS ${usd(p.soxs)}${b.action==="청산"?` · ${b.reason} ${pct(b.pnl)}`:""}</p><div class="cd">${b.open?kv("진입가 "+usd(b.entry),pct(b.pnl))+kv("익절 / 손절",`${usd(b.tp)} / ${usd(b.sl)}`):ck(`QQQ ${pct(p.chg)} ≤ -0.5%`,b.drop_ok)+ck(`VXN ${p.vxn} ≥ ${b.vxn_limit}`,b.vxn_ok)}</div>`;
+  let g="";
+  if(c&&c.strategy.length>1){const W=600,H=260,v=[0,...c.strategy,...c.qqq],lo=Math.min(...v),hi=Math.max(...v),y=k=>H-6-(k-lo)/(hi-lo||1)*(H-12),L=s=>s.map((k,i)=>`${(i/(s.length-1)*W).toFixed(1)},${y(k).toFixed(1)}`).join(" ");
+    g=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="올해 누적 수익 그래프"><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#3a4b67" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/><polyline points="${L(c.qqq)}" fill="none" stroke="#8fa3bd" stroke-width="2.5" vector-effect="non-scaling-stroke"/><polyline points="${L(c.strategy)}" fill="none" stroke="#5fe0a0" stroke-width="4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><div class="lg"><span><i style="background:#5fe0a0"></i>전략 ${pct(m.total)}</span><span><i style="background:#8fa3bd"></i>QQQ ${pct(c.qqq[c.qqq.length-1])}</span></div>`}
+  $("lc").innerHTML=`<h2>${m.start.slice(0,4)}년부터 누적 수익 (계산)</h2><div class="yt"><b class="${m.total<0?"D":"G"}">${pct(m.total)}</b><span>최대 낙폭 ${pct(m.mdd)}</span></div>${g}`;
+  $("ln").innerHTML=`<strong>다음 마감에<br>볼 것</strong><p>${a.on?`<b>TQQQ 매도</b>QQQ ${usd(n.a_qqq_above)} 이하 또는 VXN ${n.a_vxn_below} 이상`:`<b>TQQQ 매수</b>QQQ ${usd(n.a_qqq_above)} 위, VXN ${n.a_vxn_below} 아래`}</p><p>${b.open?`<b>SOXS 청산</b>SOXS ${usd(b.tp)} 이하 또는 ${usd(b.sl)} 이상${b.days_left===1?", 기간 만료":""}`:`<b>SOXS 공매도</b>QQQ ${usd(n.b_qqq_below)} 이하, VXN ${n.b_vxn_above} 이상`}</p>`;
+}
+function tick(){const f=z=>new Date().toLocaleTimeString("ko-KR",{timeZone:z,hour:"2-digit",minute:"2-digit",hour12:false});$("kr").textContent=f("Asia/Seoul");$("ny").textContent=f("America/New_York")}
+tick();setInterval(tick,1000);
+if(new URLSearchParams(location.search).has("live"))document.body.classList.add("only");
+$("fs").onclick=()=>{const e=$("live");(e.requestFullscreen||e.webkitRequestFullscreen||(()=>{location.search="?live=1"})).call(e)};
 function render(d){
+  live(d);$("notes").innerHTML="";
   const {a,b,price:p,next:n}=d;
   const up=d.updated_utc?new Date(d.updated_utc).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",dateStyle:"medium",timeStyle:"short"}):"";
   $("asof").textContent=`미국 ${d.as_of} 종가 기준${up?` · ${up} 갱신 (한국시간)`:""}`;
@@ -97,7 +145,9 @@ function render(d){
   $("only").onchange=list;list();
   $("app").hidden=false;
 }
-fetch("data.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(render).catch(()=>{$("asof").textContent="자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요."});
+let seen="";
+function load(){fetch("data.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{const k=d.as_of+d.updated_utc;if(k!==seen){render(d);seen=k}}).catch(()=>{if(!seen)$("asof").textContent=$("ld").textContent="자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요."})}
+load();setInterval(load,3e5);
 </script>
 </body>
 </html>

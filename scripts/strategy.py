@@ -110,6 +110,7 @@ def compute(df, start=HISTORY_START):
     h = df[df.index >= start]
     tot = lambda s: _r(((1 + s).prod() - 1) * 100, 1)  # noqa: E731
     eq = (1 + h["r"]).cumprod()
+    qb = h["qqq_adj"] / df["qqq_adj"].shift(1).reindex(h.index).iloc[0]
     b_done, a_done = h[h["b_act"] == "청산"], h[h["a_act"] == "매도"]
 
     return {
@@ -117,6 +118,7 @@ def compute(df, start=HISTORY_START):
                     "mdd": _r((eq / eq.cummax().clip(lower=1) - 1).min() * 100, 1),
                     "a_trades": len(a_done), "a_wins": int((a_done["a_pnl"] > 0).sum()),
                     "b_trades": len(b_done), "b_wins": int((b_done["b_pnl"] > 0).sum())},
+        "curve": {"strategy": [_r((v - 1) * 100, 1) for v in eq], "qqq": [_r((v - 1) * 100, 1) for v in qb]},
         "as_of": df.index[-1].strftime("%Y-%m-%d"),
         "latest_price_day": latest_price_day.strftime("%Y-%m-%d"),
         "pending": pending,
