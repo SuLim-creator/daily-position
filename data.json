@@ -5,9 +5,9 @@
  },
  "summary": {
   "start": "2026-01-02",
-  "total": 243.7,
+  "total": 238.2,
   "a": 87.4,
-  "b": 85.2,
+  "b": 82.2,
   "mdd": -21.1,
   "a_trades": 13,
   "a_wins": 8,
@@ -265,7 +265,8 @@
    248.6,
    248.6,
    248.6,
-   243.7
+   243.7,
+   238.2
   ],
   "qqq": [
    -0.2,
@@ -517,49 +518,65 @@
    11.4,
    11.0,
    10.4,
-   9.6
+   9.6,
+   8.4
   ]
  },
- "as_of": "2026-12-30",
- "latest_price_day": "2026-12-30",
+ "as_of": "2026-12-31",
+ "latest_price_day": "2026-12-31",
  "pending": [],
  "vxn_estimated": false,
  "price": {
-  "qqq": 669.63,
-  "tqqq": 51.82,
-  "soxs": 39.85,
-  "vxn": 23.05,
-  "chg": -0.75
+  "qqq": 662.52,
+  "tqqq": 50.05,
+  "soxs": 41.85,
+  "vxn": 23.6,
+  "chg": -1.06
  },
  "a": {
   "action": "현금",
   "on": false,
   "qqq_ok": false,
   "vxn_ok": true,
-  "sma200": 687.83,
-  "vxn_limit": 27.72
+  "sma200": 688.14,
+  "vxn_limit": 27.69
  },
  "b": {
   "action": "보유",
   "open": true,
   "drop_ok": true,
   "vxn_ok": true,
-  "vxn_limit": 20.33,
+  "vxn_limit": 20.81,
   "reason": "",
   "entry": 38.06,
-  "pnl": -4.7,
-  "held": 1,
-  "days_left": 4,
+  "pnl": -10.0,
+  "held": 2,
+  "days_left": 3,
   "tp": 36.54,
   "sl": 45.67
  },
  "next": {
-  "a_qqq_above": 688.27,
-  "a_vxn_below": 27.77,
-  "b_qqq_below": 666.28,
-  "b_vxn_above": 20.15
+  "a_qqq_above": 688.63,
+  "a_vxn_below": 27.75,
+  "b_qqq_below": 659.21,
+  "b_vxn_above": 20.97
  },
  "history": [
+  {
+   "date": "2026-12-31",
+   "qqq": 662.52,
+   "chg": -1.06,
+   "sma200": 688.14,
+   "vxn": 23.6,
+   "vxn_est": false,
+   "soxs": 41.85,
+   "a": "현금",
+   "b": "보유",
+   "b_reason": "",
+   "b_pnl": -10.0,
+   "tqqq": 50.05,
+   "a_pnl": null
+  },
   {
    "date": "2026-12-30",
    "qqq": 669.63,
@@ -4312,21 +4329,21 @@
   }
  ],
  "mix": {
-  "as_of": "2026-12-30",
+  "as_of": "2026-12-31",
   "qqq": {
    "action": "대기",
    "target": 55,
-   "price": 669.63,
-   "sma200": 687.83,
-   "gap": -2.6,
+   "price": 662.52,
+   "sma200": 688.14,
+   "gap": -3.7,
    "above": false
   },
   "gld": {
    "action": "대기",
    "target": 25,
-   "price": 322.23,
-   "sma200": 388.52,
-   "gap": -17.1,
+   "price": 326.88,
+   "sma200": 387.86,
+   "gap": -15.7,
    "above": false
   },
   "vxn": {
@@ -4334,31 +4351,31 @@
    "target": 20,
    "tqqq": 20,
    "soxs": 6,
-   "drawdown": -6.2,
+   "drawdown": -7.7,
    "stop": 50,
    "off_since": null
   },
   "now": {
    "qqq": 0.0,
    "gld": 0.0,
-   "vxn": 20.7,
-   "bill": 79.3
+   "vxn": 20.0,
+   "bill": 80.0
   },
   "goal": {
    "qqq": 0,
    "gld": 0
   },
-  "order": null,
-  "check": "2026-12-31",
+  "order": "2027-01-04",
+  "check": "2027-01-29",
   "summary": {
    "start": "2026-01-02",
-   "total": 34.5,
+   "total": 34.1,
    "mdd": -14.7,
    "adjusts": 5,
-   "qqq": -5.0,
+   "qqq": -4.9,
    "gld": -4.8,
-   "vxn": 243.7,
-   "hold": 9.6,
+   "vxn": 238.2,
+   "hold": 8.4,
    "hold_mdd": -19.9
   },
   "curve": {
@@ -4612,7 +4629,8 @@
     34.9,
     34.9,
     34.9,
-    34.5
+    34.5,
+    34.1
    ],
    "qqq": [
     -0.2,
@@ -4864,10 +4882,28 @@
     11.4,
     11.0,
     10.4,
-    9.6
+    9.6,
+    8.4
    ]
   },
   "history": [
+   {
+    "date": "2026-12-31",
+    "q": "대기",
+    "g": "대기",
+    "a": "현금",
+    "b": "보유",
+    "w": [
+     0,
+     0,
+     20
+    ],
+    "day": -0.29,
+    "cum": 34.1,
+    "qqq": 662.52,
+    "gld": 326.88,
+    "memo": "공포지수 이익 옮김"
+   },
    {
     "date": "2026-12-30",
     "q": "대기",
@@ -9120,5 +9156,5 @@
    }
   ]
  },
- "updated_utc": "2026-12-31T20:31:16Z"
+ "updated_utc": "2027-01-01T02:14:06Z"
 }
